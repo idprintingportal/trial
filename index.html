@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>A4 Coordinate & QR Print Studio</title>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
   <!-- Reliable QR Code Library -->
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
   <style>
@@ -17,10 +17,10 @@
       padding: 0;
       width: 100vw;
       height: 100vh;
-      overflow: hidden; /* Full Desktop Fit - No Outer Scrollbars */
-      font-family: 'Segoe UI', 'Noto Sans Devanagari', sans-serif;
-      background: #e5e7eb;
-      color: #1f2937;
+      overflow: hidden;
+      font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
       display: flex;
       flex-direction: column;
     }
@@ -29,20 +29,21 @@
     .topbar {
       flex-shrink: 0;
       z-index: 100;
-      background: #111827;
+      background: #0f172a;
       color: #ffffff;
       padding: 10px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
     }
 
     .topbar h1 {
       margin: 0;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 600;
+      letter-spacing: 0.2px;
     }
 
     .topbar-actions {
@@ -62,93 +63,215 @@
       align-items: center;
       gap: 6px;
       transition: 0.2s;
+      text-decoration: none;
     }
 
     .btn-bg { background: #2563eb; color: #fff; }
     .btn-bg:hover { background: #1d4ed8; }
 
-    .btn-clear { background: #4b5563; color: #fff; }
-    .btn-clear:hover { background: #374151; }
+    .btn-clear { background: #475569; color: #fff; }
+    .btn-clear:hover { background: #334155; }
 
     .btn-print { background: #16a34a; color: #fff; }
     .btn-print:hover { background: #15803d; }
-
-    .btn-add-qr {
-      background: #7c3aed;
-      color: #fff;
-      width: 100%;
-      justify-content: center;
-      margin-bottom: 10px;
-    }
-    .btn-add-qr:hover { background: #6d28d9; }
 
     /* Full Desktop Landscape Workspace */
     .workspace {
       flex: 1;
       display: flex;
-      gap: 16px;
+      gap: 14px;
       padding: 14px;
       width: 100%;
-      height: calc(100vh - 54px);
+      height: calc(100vh - 52px);
       overflow: hidden;
     }
 
-    /* Left Form Panel */
+    /* Left Form Panel (Matches Screenshot UI) */
     .form-panel {
-      width: 420px;
-      min-width: 360px;
+      flex: 1.25;
+      min-width: 600px;
       height: 100%;
       background: #ffffff;
-      padding: 16px;
+      padding: 18px 20px;
       border-radius: 10px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
       overflow-y: auto;
-      flex-shrink: 0;
       scrollbar-width: thin;
     }
 
-    .form-panel h2 {
-      margin: 0 0 10px 0;
-      font-size: 14.5px;
-      border-bottom: 1px solid #e5e7eb;
-      padding-bottom: 6px;
-      color: #111827;
+    .form-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .form-header h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-input-tools {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    .btn-input-tools:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    /* Grid Layouts */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1.1fr 1.1fr 0.9fr 0.9fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .grid-addr-photo {
+      display: grid;
+      grid-template-columns: 2.2fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
     }
 
     .field-group {
-      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
     }
 
     .field-group label {
-      display: block;
       font-size: 12px;
       font-weight: 600;
-      margin-bottom: 4px;
-      color: #374151;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .req {
+      color: #ef4444;
     }
 
     .field-group input[type="text"],
+    .field-group input[type="date"],
     .field-group input[type="number"],
-    .field-group textarea,
-    .field-group input[type="file"] {
+    .field-group select,
+    .field-group textarea {
       width: 100%;
-      padding: 6px 8px;
+      padding: 8px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
-      font-size: 12.5px;
+      font-size: 13px;
       font-family: inherit;
+      color: #0f172a;
+      background: #ffffff;
+      transition: border-color 0.15s;
+    }
+
+    .field-group input:focus,
+    .field-group select:focus,
+    .field-group textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.12);
     }
 
     .field-group textarea {
       resize: vertical;
-      line-height: 1.35;
+      line-height: 1.4;
     }
 
-    /* QR Control Cards */
+    /* Custom File Input Box */
+    .file-box {
+      display: flex;
+      align-items: center;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      overflow: hidden;
+      height: 36px;
+      background: #fff;
+    }
+
+    .file-box input[type="file"] {
+      width: 100%;
+      font-size: 12px;
+      padding: 4px;
+      cursor: pointer;
+    }
+
+    /* Local Language Boxed Section */
+    .local-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .grid-local {
+      display: grid;
+      grid-template-columns: 0.9fr 1fr 1.8fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    /* QR Code Manager Section */
     .qr-section {
-      margin-top: 14px;
-      padding-top: 10px;
-      border-top: 2px solid #e5e7eb;
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .qr-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .qr-header-row h3 {
+      margin: 0;
+      font-size: 14px;
+      color: #0f172a;
+    }
+
+    .btn-add-qr {
+      background: #7c3aed;
+      color: #fff;
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+    .btn-add-qr:hover { background: #6d28d9; }
+
+    .qr-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
     }
 
     .qr-card {
@@ -156,7 +279,6 @@
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       padding: 10px;
-      margin-bottom: 10px;
     }
 
     .qr-card-header {
@@ -167,21 +289,21 @@
     }
 
     .qr-card-title {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       color: #1e293b;
     }
 
     .qr-card-actions {
       display: flex;
-      gap: 6px;
+      gap: 5px;
     }
 
     .btn-sm {
       border: none;
       padding: 4px 8px;
       border-radius: 5px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -192,10 +314,10 @@
 
     .qr-row {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
       margin-bottom: 6px;
-      font-size: 12px;
+      font-size: 11.5px;
     }
 
     .qr-row label {
@@ -204,30 +326,23 @@
       white-space: nowrap;
     }
 
-    .qr-row input[type="range"] {
-      flex: 1;
-    }
-
-    .qr-row input[type="number"] {
-      width: 65px;
-      padding: 4px 6px;
-      font-size: 12px;
-    }
+    .qr-row input[type="range"] { flex: 1; }
+    .qr-row input[type="number"] { width: 58px; padding: 3px 5px; font-size: 11.5px; }
 
     .checkbox-row {
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 12px;
+      font-size: 11.5px;
       margin-bottom: 6px;
       cursor: pointer;
     }
 
     /* Right Preview Panel (Auto-Fit, Zero Scrollbars) */
     .preview-wrapper {
-      flex: 1;
+      flex: 0.95;
       height: 100%;
-      overflow: hidden; /* No sliding bars */
+      overflow: hidden;
       background: #cbd5e1;
       border-radius: 10px;
       display: flex;
@@ -267,7 +382,7 @@
       display: none;
     }
 
-    /* Overlay Layer */
+    /* Overlay Layer (Exact PDF Coordinates) */
     .overlay-item {
       position: absolute;
       z-index: 2;
@@ -359,7 +474,7 @@
     #out-right-address {
       left: 113.5mm;
       top: 235.0mm;
-      width: 68mm;
+      width: 58mm;
       font-family: 'Noto Serif', 'Noto Sans Devanagari', serif;
       font-size: 7.2pt;
       line-height: 1.35;
@@ -377,7 +492,7 @@
       letter-spacing: 0.4px;
     }
 
-    /* Draggable QR Code Box on A4 */
+    /* Draggable QR Code Box */
     .qr-overlay {
       position: absolute;
       z-index: 5;
@@ -475,67 +590,140 @@
   </header>
 
   <main class="workspace">
-    <!-- Left Input Panel -->
+    <!-- Left Form Panel -->
     <section class="form-panel no-print">
-      <h2>डिटेल्स टाइप करें</h2>
-
-      <div class="field-group">
-        <label for="photoUpload">1. Passport Photo Upload</label>
-        <input type="file" id="photoUpload" accept="image/*" />
+      <div class="form-header">
+        <h2>🪪 Enter Details Manually</h2>
+        <a href="https://www.google.com/inputtools/try/" target="_blank" class="btn-input-tools">
+          🔤 Google Input Tools
+        </a>
       </div>
 
-      <div class="field-group">
-        <label for="in-number">2. 12-Digit Number (तीनों जगह अपडेट होगा)</label>
-        <input type="text" id="in-number" value="5224 9559 1595" />
+      <!-- Row 1 -->
+      <div class="grid-3">
+        <div class="field-group">
+          <label>Card No. <span class="req">*</span></label>
+          <input type="text" id="in-cardno" placeholder="12 Digit Number" value="5224 9559 1595" maxlength="14" />
+        </div>
+        <div class="field-group">
+          <label>Full Name <span class="req">*</span></label>
+          <input type="text" id="in-fullname" placeholder="Applicant Name" value="Yogesh Adhikar Patil" />
+        </div>
+        <div class="field-group">
+          <label>Father/Husband Name <span class="req">*</span></label>
+          <input type="text" id="in-guardian" placeholder="Guardian Name (e.g. S/O ...)" value="S/O Adhikar Sahebrao Patil" />
+        </div>
       </div>
 
-      <div class="field-group">
-        <label for="in-top-address">3. Top-Left Address Block</label>
-        <textarea id="in-top-address" rows="6">To
-योगेश अधिकार पाटील
-Yogesh Adhikar Patil
-S/O Adhikar Sahebrao Patil,
-Sane Guruji Chauwk,
-At/Po Patonda,
-VTC: Patonda,
-PO: Patonda,
-Sub District: Amalner,
-District: Jalgaon,
-State: Maharashtra,
-PIN Code: 425401,
-Mobile: 7798803066</textarea>
+      <!-- Row 2 -->
+      <div class="grid-3">
+        <div class="field-group">
+          <label>House No</label>
+          <input type="text" id="in-houseno" placeholder="House/Flat No" value="" />
+        </div>
+        <div class="field-group">
+          <label>Gali, Locality</label>
+          <input type="text" id="in-locality" placeholder="Street, Area, Locality" value="Sane Guruji Chauwk, At/Po Patonda" />
+        </div>
+        <div class="field-group">
+          <label>Post Office</label>
+          <input type="text" id="in-po" placeholder="Post Office" value="Patonda" />
+        </div>
       </div>
 
-      <div class="field-group">
-        <label for="in-bottom-details">4. Bottom-Left Card Details</label>
-        <textarea id="in-bottom-details" rows="4">योगेश अधिकार पाटील
-Yogesh Adhikar Patil
-जन्म तारीख/DOB: 25/04/2008
-पुरुष/ MALE</textarea>
+      <!-- Row 3 -->
+      <div class="grid-3">
+        <div class="field-group">
+          <label>City / District <span class="req">*</span></label>
+          <input type="text" id="in-district" placeholder="District Name" value="Amalner, Jalgaon" />
+        </div>
+        <div class="field-group">
+          <label>State <span class="req">*</span></label>
+          <input type="text" id="in-state" placeholder="State Name" value="Maharashtra" />
+        </div>
+        <div class="field-group">
+          <label>Pin code <span class="req">*</span></label>
+          <input type="text" id="in-pincode" placeholder="6 Digit Pincode" value="425401" maxlength="6" />
+        </div>
       </div>
 
-      <div class="field-group">
-        <label for="in-vertical-date">5. Vertical Date Text (90° Rotated)</label>
-        <input type="text" id="in-vertical-date" value="Details as on: 06/10/2025" />
+      <!-- Row 4 -->
+      <div class="grid-4">
+        <div class="field-group">
+          <label>Date Of Birth <span class="req">*</span></label>
+          <input type="text" id="in-dob" placeholder="dd-mm-yyyy" value="25/04/2008" />
+        </div>
+        <div class="field-group">
+          <label>Date Of Birth (Local)</label>
+          <input type="text" id="in-dob-local" placeholder="Auto Fill" value="जन्म तारीख" />
+        </div>
+        <div class="field-group">
+          <label>Gender <span class="req">*</span></label>
+          <select id="in-gender">
+            <option value="">Select</option>
+            <option value="MALE" selected>MALE</option>
+            <option value="FEMALE">FEMALE</option>
+            <option value="OTHER">OTHER</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Gender (Local)</label>
+          <input type="text" id="in-gender-local" placeholder="Auto Fill" value="पुरुष" />
+        </div>
       </div>
 
-      <div class="field-group">
-        <label for="in-right-address">6. Bottom-Right Address Block</label>
-        <textarea id="in-right-address" rows="5">पत्ता:
-S/O अधिकार साहेबराव पाटील, साने गुरुजी चौक, मु/पो पातोंडा, जळगाव,
-महाराष्ट्र - 425401
-
-Address:
-S/O Adhikar Sahebrao Patil, Sane Guruji Chauwk,
-At/Po Patonda, PO: Patonda, DIST: Jalgaon,
-Maharashtra - 425401</textarea>
+      <!-- Extra Row for Mobile & Issue Date (As in PDF) -->
+      <div class="grid-3">
+        <div class="field-group">
+          <label>Mobile Number</label>
+          <input type="text" id="in-mobile" placeholder="10 Digit Mobile" value="7798803066" maxlength="10" />
+        </div>
+        <div class="field-group">
+          <label>Details as on (Vertical Date)</label>
+          <input type="text" id="in-vdate" placeholder="dd/mm/yyyy" value="06/10/2025" />
+        </div>
+        <div class="field-group">
+          <label>🖼️ Applicant Photo <span class="req">*</span></label>
+          <div class="file-box">
+            <input type="file" id="photoUpload" accept="image/*" />
+          </div>
+        </div>
       </div>
 
-      <!-- QR Code Manager Section -->
+      <!-- Row 5: Common Full Address (English) -->
+      <div class="field-group" style="margin-bottom: 14px;">
+        <label>Full Address (English) <span class="req">*</span> <span style="font-weight:400; color:#64748b;">(Common: dono jagah ek saath update hoga)</span></label>
+        <textarea id="in-full-addr-en" rows="3" placeholder="Address will auto-generate here..."></textarea>
+      </div>
+
+      <!-- Row 6: Local Language Box -->
+      <div class="local-box">
+        <div class="grid-local">
+          <div class="field-group">
+            <label>1. Select Local Language</label>
+            <select id="in-lang">
+              <option value="mr" selected>Marathi (मराठी)</option>
+              <option value="hi">Hindi (हिन्दी)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Name (Local) <span class="req">*</span></label>
+            <input type="text" id="in-name-local" placeholder="Local Name" value="योगेश अधिकार पाटील" />
+          </div>
+          <div class="field-group">
+            <label>Address (Local) <span class="req">*</span></label>
+            <textarea id="in-addr-local" rows="2" placeholder="Local Address">S/O अधिकार साहेबराव पाटील, साने गुरुजी चौक, मु/पो पातोंडा, जळगाव, महाराष्ट्र - 425401</textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- QR Code Settings -->
       <div class="qr-section">
-        <h2>QR Code Settings</h2>
-        <button class="btn btn-add-qr" onclick="addQRCode()">➕ Add More QR Code</button>
-        <div id="qrControlsContainer"></div>
+        <div class="qr-header-row">
+          <h3>QR Code Settings</h3>
+          <button class="btn btn-add-qr" onclick="addQRCode()">➕ Add More QR Code</button>
+        </div>
+        <div id="qrControlsContainer" class="qr-cards-grid"></div>
       </div>
     </section>
 
@@ -546,7 +734,7 @@ Maharashtra - 425401</textarea>
           <!-- Background Layer -->
           <img id="bgImage" class="bg-layer" alt="Background Template" />
 
-          <!-- Text & Photo Layers -->
+          <!-- Text & Photo Layers on Exact PDF Coordinates -->
           <div id="out-top-address" class="overlay-item"></div>
           <div id="out-mid-number" class="overlay-item"></div>
 
@@ -572,13 +760,12 @@ Maharashtra - 425401</textarea>
     const a4ScaleBox = document.getElementById('a4ScaleBox');
     const a4Page = document.getElementById('a4Page');
 
-    // Auto-Fit A4 Page perfectly inside Desktop Screen without any scrollbars
+    // Auto-Fit A4 Page inside Desktop Screen without Scrollbars
     function fitA4ToDesktop() {
       const availW = previewWrapper.clientWidth - 24;
       const availH = previewWrapper.clientHeight - 24;
       const naturalW = a4Page.offsetWidth;
       const naturalH = a4Page.offsetHeight;
-
       if (!naturalW || !naturalH) return;
 
       const scale = Math.min(availW / naturalW, availH / naturalH);
@@ -590,12 +777,26 @@ Maharashtra - 425401</textarea>
     window.addEventListener('resize', fitA4ToDesktop);
     window.addEventListener('load', fitA4ToDesktop);
 
-    // Form Elements
-    const inNumber = document.getElementById('in-number');
-    const inTopAddress = document.getElementById('in-top-address');
-    const inBottomDetails = document.getElementById('in-bottom-details');
-    const inVerticalDate = document.getElementById('in-vertical-date');
-    const inRightAddress = document.getElementById('in-right-address');
+    // Form Inputs
+    const inCardNo = document.getElementById('in-cardno');
+    const inFullName = document.getElementById('in-fullname');
+    const inGuardian = document.getElementById('in-guardian');
+    const inHouseNo = document.getElementById('in-houseno');
+    const inLocality = document.getElementById('in-locality');
+    const inPO = document.getElementById('in-po');
+    const inDistrict = document.getElementById('in-district');
+    const inState = document.getElementById('in-state');
+    const inPincode = document.getElementById('in-pincode');
+    const inDob = document.getElementById('in-dob');
+    const inDobLocal = document.getElementById('in-dob-local');
+    const inGender = document.getElementById('in-gender');
+    const inGenderLocal = document.getElementById('in-gender-local');
+    const inMobile = document.getElementById('in-mobile');
+    const inVDate = document.getElementById('in-vdate');
+    const inFullAddrEn = document.getElementById('in-full-addr-en');
+    const inLang = document.getElementById('in-lang');
+    const inNameLocal = document.getElementById('in-name-local');
+    const inAddrLocal = document.getElementById('in-addr-local');
 
     // Output Elements
     const outTopAddress = document.getElementById('out-top-address');
@@ -609,35 +810,121 @@ Maharashtra - 425401</textarea>
     const qrLayer = document.getElementById('qrLayer');
     const qrControlsContainer = document.getElementById('qrControlsContainer');
 
-    // QR Code State List
+    // Language Dictionary for Auto-Fill
+    const langDict = {
+      mr: { dob: 'जन्म तारीख', addrTitle: 'पत्ता:', MALE: 'पुरुष', FEMALE: 'स्त्री', OTHER: 'इतर' },
+      hi: { dob: 'जन्म तिथि', addrTitle: 'पता:', MALE: 'पुरुष', FEMALE: 'महिला', OTHER: 'अन्य' }
+    };
+
+    function updateLocalAutoFields() {
+      const lang = inLang.value;
+      const dict = langDict[lang] || langDict.mr;
+      inDobLocal.value = dict.dob;
+      if (inGender.value && dict[inGender.value]) {
+        inGenderLocal.value = dict[inGender.value];
+      } else {
+        inGenderLocal.value = '';
+      }
+      syncAllText();
+    }
+
+    inLang.addEventListener('change', updateLocalAutoFields);
+    inGender.addEventListener('change', updateLocalAutoFields);
+
+    // Auto-format 12 digit Card No (XXXX XXXX XXXX)
+    inCardNo.addEventListener('input', function () {
+      let digits = this.value.replace(/\D/g, '').slice(0, 12);
+      this.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+      syncAllText();
+    });
+
+    // Auto-Generate Common Full Address (English) from structured fields
+    function buildCommonAddress() {
+      const parts = [];
+      if (inGuardian.value.trim()) parts.push(inGuardian.value.trim());
+      if (inHouseNo.value.trim()) parts.push(inHouseNo.value.trim());
+      if (inLocality.value.trim()) parts.push(inLocality.value.trim());
+      if (inPO.value.trim()) parts.push('PO: ' + inPO.value.trim());
+      if (inDistrict.value.trim()) parts.push('DIST: ' + inDistrict.value.trim());
+
+      let statePin = inState.value.trim();
+      if (inPincode.value.trim()) {
+        statePin += (statePin ? ' - ' : '') + inPincode.value.trim();
+      }
+      if (statePin) parts.push(statePin);
+
+      inFullAddrEn.value = parts.join(', ');
+      syncAllText();
+    }
+
+    [inGuardian, inHouseNo, inLocality, inPO, inDistrict, inState, inPincode].forEach(el => {
+      el.addEventListener('input', buildCommonAddress);
+    });
+
+    // Sync Everything to A4 Coordinates
+    function syncAllText() {
+      const cardNo = inCardNo.value.trim();
+      const fullName = inFullName.value.trim();
+      const nameLocal = inNameLocal.value.trim();
+      const dob = inDob.value.trim();
+      const dobLocal = inDobLocal.value.trim();
+      const gender = inGender.value.trim();
+      const genderLocal = inGenderLocal.value.trim();
+      const mobile = inMobile.value.trim();
+      const vDate = inVDate.value.trim();
+      const commonAddrEn = inFullAddrEn.value.trim();
+      const addrLocal = inAddrLocal.value.trim();
+      const dict = langDict[inLang.value] || langDict.mr;
+
+      // 1. Top-Left Address Block (Uses Common Address)
+      let topLines = ['To'];
+      if (nameLocal) topLines.push(nameLocal);
+      if (fullName) topLines.push(fullName);
+      if (commonAddrEn) {
+        // Format common address nicely line-by-line for top-left letter style
+        const formattedAddr = commonAddrEn.split(',').map(s => s.trim()).filter(Boolean).join(',\n');
+        topLines.push(formattedAddr);
+      }
+      if (mobile) topLines.push('Mobile: ' + mobile);
+      outTopAddress.textContent = topLines.join('\n');
+
+      // 2, 5, 8. Card Number (All 3 places)
+      outMidNumber.textContent = cardNo;
+      outBottomLeftNumber.textContent = cardNo;
+      outBottomRightNumber.textContent = cardNo;
+
+      // 4. Bottom-Left Card Details
+      let bottomLines = [];
+      if (nameLocal) bottomLines.push(nameLocal);
+      if (fullName) bottomLines.push(fullName);
+      bottomLines.push(`${dobLocal}/DOB: ${dob}`);
+      bottomLines.push(`${genderLocal}/ ${gender}`);
+      outBottomDetails.textContent = bottomLines.join('\n');
+
+      // 6. Vertical Date
+      outVerticalDate.textContent = vDate ? `Details as on: ${vDate}` : '';
+
+      // 7. Bottom-Right Address Block (Uses Same Common Address + Local Address)
+      let rightBlock = `${dict.addrTitle}\n${addrLocal}\n\nAddress:\n${commonAddrEn}`;
+      outRightAddress.textContent = rightBlock;
+
+      // Update Auto QR Codes
+      qrList.forEach(qr => {
+        if (qr.useAutoText) renderQRCodeImage(qr);
+      });
+    }
+
+    [inFullName, inNameLocal, inDob, inDobLocal, inGenderLocal, inMobile, inVDate, inFullAddrEn, inAddrLocal].forEach(el => {
+      el.addEventListener('input', syncAllText);
+    });
+
+    // QR Code System
     let qrList = [];
     let qrCounter = 0;
 
     function getAutoQRText() {
-      return `No: ${inNumber.value}\n${inBottomDetails.value}\n${inRightAddress.value}`.trim();
+      return `No: ${inCardNo.value}\nName: ${inFullName.value}\nDOB: ${inDob.value}\nGender: ${inGender.value}\nAddress: ${inFullAddrEn.value}`.trim();
     }
-
-    function syncAllText() {
-      outTopAddress.textContent = inTopAddress.value;
-      outBottomDetails.textContent = inBottomDetails.value;
-      outVerticalDate.textContent = inVerticalDate.value;
-      outRightAddress.textContent = inRightAddress.value;
-
-      const numVal = inNumber.value;
-      outMidNumber.textContent = numVal;
-      outBottomLeftNumber.textContent = numVal;
-      outBottomRightNumber.textContent = numVal;
-
-      qrList.forEach(qr => {
-        if (qr.useAutoText) {
-          renderQRCodeImage(qr);
-        }
-      });
-    }
-
-    [inNumber, inTopAddress, inBottomDetails, inVerticalDate, inRightAddress].forEach(el => {
-      el.addEventListener('input', syncAllText);
-    });
 
     function addQRCode(defaultX = 172, defaultY = 236, defaultSize = 26) {
       qrCounter++;
@@ -724,10 +1011,7 @@ Maharashtra - 425401</textarea>
           width: 300,
           margin: 1,
           errorCorrectionLevel: 'L',
-          color: {
-            dark: '#000000',
-            light: '#ffffff'
-          }
+          color: { dark: '#000000', light: '#ffffff' }
         }, function (error) {
           if (error) console.error('QR Error:', error);
         });
@@ -754,12 +1038,12 @@ Maharashtra - 425401</textarea>
 
           <label class="checkbox-row">
             <input type="checkbox" ${qr.useAutoText ? 'checked' : ''} onchange="toggleAutoText('${qr.id}', this.checked)" />
-            फॉर्म टेक्स्ट से ऑटो QR बनाएं
+            Form text se auto QR banayein
           </label>
 
           ${!qr.useAutoText ? `
-            <div class="field-group" style="margin-bottom:8px;">
-              <textarea rows="2" placeholder="कस्टम QR टेक्स्ट लिखें..." oninput="updateCustomQRText('${qr.id}', this.value)">${qr.customText}</textarea>
+            <div class="field-group" style="margin-bottom:6px;">
+              <textarea rows="2" placeholder="Custom QR text..." oninput="updateCustomQRText('${qr.id}', this.value)">${qr.customText}</textarea>
             </div>
           ` : ''}
 
@@ -770,9 +1054,9 @@ Maharashtra - 425401</textarea>
           </div>
 
           <div class="qr-row">
-            <label>X (mm):</label>
+            <label>X:</label>
             <input type="number" id="x-${qr.id}" step="0.5" value="${qr.x}" ${qr.locked ? 'disabled' : ''} oninput="moveQRInput('${qr.id}', 'x', this.value)" />
-            <label>Y (mm):</label>
+            <label>Y:</label>
             <input type="number" id="y-${qr.id}" step="0.5" value="${qr.y}" ${qr.locked ? 'disabled' : ''} oninput="moveQRInput('${qr.id}', 'y', this.value)" />
           </div>
         `;
@@ -812,9 +1096,7 @@ Maharashtra - 425401</textarea>
       const num = parseFloat(val) || 0;
       qr[axis] = num;
       const el = document.getElementById(id);
-      if (el) {
-        el.style[axis === 'x' ? 'left' : 'top'] = num + 'mm';
-      }
+      if (el) el.style[axis === 'x' ? 'left' : 'top'] = num + 'mm';
     }
 
     function toggleAutoText(id, isAuto) {
@@ -839,7 +1121,7 @@ Maharashtra - 425401</textarea>
       renderQRControls();
     }
 
-    // Background Upload Handler
+    // Background Upload
     document.getElementById('bgUpload').addEventListener('change', function (e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -859,7 +1141,7 @@ Maharashtra - 425401</textarea>
       document.getElementById('bgUpload').value = '';
     }
 
-    // Passport Photo Upload Handler
+    // Photo Upload
     document.getElementById('photoUpload').addEventListener('change', function (e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -873,7 +1155,7 @@ Maharashtra - 425401</textarea>
     });
 
     // Initial Load
-    syncAllText();
+    buildCommonAddress();
     addQRCode(172, 236, 26);
     fitA4ToDesktop();
   </script>
