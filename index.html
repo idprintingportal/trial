@@ -596,7 +596,7 @@
       letter-spacing: 0.5px;
     }
 
-    /* 3. Bottom-Left Photo + 8 Narrow Resize Handles */
+    /* 3. Bottom-Left Photo + Free Move + 8 Narrow Stretch/Squeeze Handles */
     #out-photo-box {
       left: 15.5mm;
       top: 236.0mm;
@@ -606,6 +606,9 @@
       background: transparent;
       z-index: 4;
       cursor: move;
+      white-space: normal;
+      line-height: 0;
+      font-size: 0;
     }
 
     #out-photo-box.has-photo {
@@ -613,18 +616,18 @@
     }
 
     .photo-clip {
+      position: absolute;
+      top: 0;
+      left: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     #out-photo {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: fill; /* Stretch / Squeeze without cutting head */
       display: none;
       pointer-events: none;
     }
@@ -1031,7 +1034,7 @@
           <!-- Photo -->
           <div class="pos-card">
             <div class="pos-info">
-              <span class="pos-title">4. Applicant Photo (8-Pt Resize)</span>
+              <span class="pos-title">4. Applicant Photo (Free Stretch)</span>
               <span class="pos-coords" id="coord-photo">X: 15.5, Y: 236 (20.5×30)</span>
               <button class="btn-reset-pos" onclick="resetPhoto()">Reset</button>
             </div>
@@ -1119,9 +1122,7 @@
 
           <!-- Section 4: Photo with 8 Narrow Resize Handles -->
           <div id="out-photo-box" class="overlay-item">
-            <div class="photo-clip">
-              <img id="out-photo" alt="Uploaded Photo" />
-            </div>
+            <div class="photo-clip"><img id="out-photo" alt="Uploaded Photo" /></div>
             <div class="resize-handle nw" data-dir="nw"></div>
             <div class="resize-handle n"  data-dir="n"></div>
             <div class="resize-handle ne" data-dir="ne"></div>
@@ -1278,7 +1279,7 @@
     });
 
     // ==========================================
-    // 2. Photo Direct Drag & 8-Point Resize
+    // 2. Photo Free Drag & 8-Point Stretch/Squeeze Resize
     // ==========================================
     const photoBoxEl = document.getElementById('out-photo-box');
     const photoState = { left: 15.5, top: 236.0, width: 20.5, height: 30.0 };
@@ -1310,7 +1311,7 @@
       applyPhotoGeometry();
     }
 
-    // Direct Drag & 8-Point Resize Mouse Handler
+    // Direct Free Drag & 8-Point Resize Mouse Handler
     photoBoxEl.addEventListener('mousedown', function (e) {
       if (isAllLocked || bgMoveMode) return;
       e.preventDefault();
@@ -1328,18 +1329,18 @@
       const startH = photoState.height;
 
       const handleDir = e.target.classList.contains('resize-handle') ? e.target.dataset.dir : null;
-      const minSize = 6; // minimum 6mm
+      const minSize = 5; // minimum 5mm
 
       function onMouseMove(ev) {
         const dx = (ev.clientX - startMouseX) / pxPerMmX;
         const dy = (ev.clientY - startMouseY) / pxPerMmY;
 
         if (!handleDir) {
-          // Move photo directly
+          // Free move anywhere on A4
           photoState.left = +(startL + dx).toFixed(1);
           photoState.top = +(startT + dy).toFixed(1);
         } else {
-          // 8-Point Resize
+          // 8-Point Stretch / Squeeze Resize
           if (handleDir.includes('e')) {
             photoState.width = Math.max(minSize, +(startW + dx).toFixed(1));
           }
