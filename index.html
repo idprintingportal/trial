@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>A4 Coordinate & QR Print Studio</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
   <!-- Reliable QR Code Library -->
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
   <style>
@@ -18,7 +18,7 @@
       width: 100vw;
       height: 100vh;
       overflow: hidden;
-      font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+      font-family: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Gujarati', sans-serif;
       background: #f1f5f9;
       color: #1e293b;
       display: flex;
@@ -67,19 +67,31 @@
       text-decoration: none;
     }
 
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     .btn-bg { background: #2563eb; color: #fff; }
-    .btn-bg:hover { background: #1d4ed8; }
+    .btn-bg:hover:not(:disabled) { background: #1d4ed8; }
 
     .btn-move-bg { background: #f59e0b; color: #fff; }
-    .btn-move-bg:hover { background: #d97706; }
+    .btn-move-bg:hover:not(:disabled) { background: #d97706; }
     .btn-move-bg.active { background: #dc2626; }
 
     .btn-move-sec { background: #0ea5e9; color: #fff; }
-    .btn-move-sec:hover { background: #0284c7; }
+    .btn-move-sec:hover:not(:disabled) { background: #0284c7; }
     .btn-move-sec.active { background: #dc2626; }
 
+    .btn-master-lock { background: #8b5cf6; color: #fff; }
+    .btn-master-lock:hover { background: #7c3aed; }
+    .btn-master-lock.locked {
+      background: #dc2626;
+      box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.45);
+    }
+
     .btn-clear { background: #475569; color: #fff; }
-    .btn-clear:hover { background: #334155; }
+    .btn-clear:hover:not(:disabled) { background: #334155; }
 
     .btn-print { background: #16a34a; color: #fff; }
     .btn-print:hover { background: #15803d; }
@@ -234,10 +246,32 @@
 
     .grid-local {
       display: grid;
-      grid-template-columns: 0.9fr 1fr 1.8fr;
+      grid-template-columns: 0.95fr 1fr 1.8fr;
       gap: 12px;
       align-items: start;
     }
+
+    .trans-status {
+      font-size: 11px;
+      color: #2563eb;
+      font-weight: 600;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-retrans {
+      background: #e0e7ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-retrans:hover { background: #dbeafe; }
 
     /* Section & Photo Position Controls */
     .pos-section {
@@ -251,6 +285,11 @@
       margin: 0 0 10px 0;
       font-size: 14px;
       color: #0f172a;
+    }
+
+    .pos-section.is-locked {
+      opacity: 0.55;
+      pointer-events: none;
     }
 
     .pos-grid {
@@ -349,6 +388,11 @@
       margin-top: 10px;
       padding-top: 12px;
       border-top: 1px solid #e2e8f0;
+    }
+
+    .qr-section.is-locked {
+      opacity: 0.55;
+      pointer-events: none;
     }
 
     .qr-header-row {
@@ -519,12 +563,7 @@
       background: rgba(124, 58, 237, 0.08);
     }
 
-    .a4-page.sec-moving #out-photo-box {
-      outline: 1.5px dashed #dc2626;
-      background: rgba(239, 68, 68, 0.08);
-    }
-
-    /* Overlay Layer (Exact PDF Coordinates) */
+    /* Overlay Layer (Exact PDF Coordinates + Matching Fonts) */
     .overlay-item {
       position: absolute;
       z-index: 2;
@@ -540,7 +579,7 @@
       left: 22.0mm;
       top: 84.5mm;
       width: 65mm;
-      font-family: 'Noto Serif', 'Noto Sans Devanagari', serif;
+      font-family: 'Noto Serif', 'Noto Sans Devanagari', 'Noto Sans Gujarati', serif;
       font-size: 8.5pt;
       line-height: 1.45;
     }
@@ -551,20 +590,32 @@
       top: 198.5mm;
       width: 52mm;
       text-align: center;
-      font-family: 'Noto Sans Devanagari', Arial, sans-serif;
+      font-family: 'Noto Sans Devanagari', 'Noto Sans Gujarati', Arial, sans-serif;
       font-size: 14pt;
       font-weight: 600;
       letter-spacing: 0.5px;
     }
 
-    /* 3. Bottom-Left Photo */
+    /* 3. Bottom-Left Photo + 8 Narrow Resize Handles */
     #out-photo-box {
       left: 15.5mm;
       top: 236.0mm;
       width: 20.5mm;
       height: 30.0mm;
-      overflow: hidden;
+      overflow: visible;
       background: transparent;
+      z-index: 4;
+      cursor: move;
+    }
+
+    #out-photo-box.has-photo {
+      outline: 0.4px dashed #2563eb;
+    }
+
+    .photo-clip {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -578,12 +629,54 @@
       pointer-events: none;
     }
 
+    /* 8 Narrow Resize Points around Photo */
+    .resize-handle {
+      position: absolute;
+      width: 1.5mm;
+      height: 1.5mm;
+      background: #ffffff;
+      border: 0.35mm solid #2563eb;
+      z-index: 10;
+      display: none;
+    }
+
+    #out-photo-box.has-photo .resize-handle {
+      display: block;
+    }
+
+    /* Corners */
+    .resize-handle.nw { top: -0.75mm; left: -0.75mm; cursor: nwse-resize; }
+    .resize-handle.ne { top: -0.75mm; right: -0.75mm; cursor: nesw-resize; }
+    .resize-handle.sw { bottom: -0.75mm; left: -0.75mm; cursor: nesw-resize; }
+    .resize-handle.se { bottom: -0.75mm; right: -0.75mm; cursor: nwse-resize; }
+
+    /* Mid-Edges (Narrow Bars) */
+    .resize-handle.n  { top: -0.6mm; left: 50%; transform: translateX(-50%); width: 3.2mm; height: 1.1mm; cursor: ns-resize; }
+    .resize-handle.s  { bottom: -0.6mm; left: 50%; transform: translateX(-50%); width: 3.2mm; height: 1.1mm; cursor: ns-resize; }
+    .resize-handle.w  { left: -0.6mm; top: 50%; transform: translateY(-50%); width: 1.1mm; height: 3.2mm; cursor: ew-resize; }
+    .resize-handle.e  { right: -0.6mm; top: 50%; transform: translateY(-50%); width: 1.1mm; height: 3.2mm; cursor: ew-resize; }
+
+    /* Master Lock Visual Overrides */
+    .a4-page.master-locked #out-photo-box {
+      outline: none !important;
+      cursor: default !important;
+    }
+
+    .a4-page.master-locked .resize-handle {
+      display: none !important;
+    }
+
+    .a4-page.master-locked .qr-overlay {
+      border-color: transparent !important;
+      cursor: default !important;
+    }
+
     /* 4. Bottom-Left Details */
     #out-bottom-details {
       left: 39.5mm;
       top: 236.0mm;
       width: 52mm;
-      font-family: 'Noto Serif', 'Noto Sans Devanagari', serif;
+      font-family: 'Noto Serif', 'Noto Sans Devanagari', 'Noto Sans Gujarati', serif;
       font-size: 7.5pt;
       line-height: 1.5;
     }
@@ -594,7 +687,7 @@
       top: 283.5mm;
       width: 48mm;
       text-align: center;
-      font-family: 'Noto Sans Devanagari', Arial, sans-serif;
+      font-family: 'Noto Sans Devanagari', 'Noto Sans Gujarati', Arial, sans-serif;
       font-size: 12pt;
       font-weight: 700;
       letter-spacing: 0.4px;
@@ -618,7 +711,7 @@
       left: 113.5mm;
       top: 235.0mm;
       width: 58mm;
-      font-family: 'Noto Serif', 'Noto Sans Devanagari', serif;
+      font-family: 'Noto Serif', 'Noto Sans Devanagari', 'Noto Sans Gujarati', serif;
       font-size: 7.2pt;
       line-height: 1.35;
     }
@@ -629,7 +722,7 @@
       top: 278.5mm;
       width: 48mm;
       text-align: center;
-      font-family: 'Noto Sans Devanagari', Arial, sans-serif;
+      font-family: 'Noto Sans Devanagari', 'Noto Sans Gujarati', Arial, sans-serif;
       font-size: 12pt;
       font-weight: 700;
       letter-spacing: 0.4px;
@@ -709,9 +802,13 @@
       .bg-layer.movable,
       .a4-page.sec-moving .section-group .overlay-item,
       .a4-page.sec-moving .section-group.card-num-group .overlay-item,
-      .a4-page.sec-moving #out-photo-box {
+      #out-photo-box {
         outline: none !important;
         background: transparent !important;
+      }
+
+      .resize-handle {
+        display: none !important;
       }
 
       .qr-overlay {
@@ -737,7 +834,10 @@
       <button class="btn btn-move-sec" id="btnMoveSec" onclick="toggleMoveSections()">
         ✥ Move Sections: OFF
       </button>
-      <button class="btn btn-clear" onclick="clearBackground()">
+      <button class="btn btn-master-lock" id="btnMasterLock" onclick="toggleMasterLock()">
+        🔓 Lock All
+      </button>
+      <button class="btn btn-clear" id="btnClearBg" onclick="clearBackground()">
         ✖ Remove BG
       </button>
       <button class="btn btn-print" onclick="window.print()">
@@ -849,11 +949,11 @@
 
       <!-- Row 5: Common Full Address (English) -->
       <div class="field-group" style="margin-bottom: 14px;">
-        <label>Full Address (English) <span class="req">*</span> <span style="font-weight:400; color:#64748b;">(Common: dono jagah ek saath update hoga)</span></label>
+        <label>Full Address (English) <span class="req">*</span> <span style="font-weight:400; color:#64748b;">(Common: dono jagah + Local Address auto-translate hoga)</span></label>
         <textarea id="in-full-addr-en" rows="3" placeholder="Address will auto-generate here..."></textarea>
       </div>
 
-      <!-- Row 6: Local Language Box -->
+      <!-- Row 6: Local Language Box (Marathi, Hindi, Gujarati + Auto Translate) -->
       <div class="local-box">
         <div class="grid-local">
           <div class="field-group">
@@ -861,21 +961,26 @@
             <select id="in-lang">
               <option value="mr" selected>Marathi (मराठी)</option>
               <option value="hi">Hindi (हिन्दी)</option>
+              <option value="gu">Gujarati (ગુજરાતી)</option>
             </select>
+            <div class="trans-status">
+              <span id="transStatus">Auto-Translate ON</span>
+              <button type="button" class="btn-retrans" onclick="triggerAutoTranslate(true)">🔄 Translate</button>
+            </div>
           </div>
           <div class="field-group">
             <label>Name (Local) <span class="req">*</span></label>
-            <input type="text" id="in-name-local" placeholder="Local Name" value="योगेश अधिकार पाटील" />
+            <input type="text" id="in-name-local" placeholder="Auto Translate" value="योगेश अधिकार पाटील" />
           </div>
           <div class="field-group">
             <label>Address (Local) <span class="req">*</span></label>
-            <textarea id="in-addr-local" rows="2" placeholder="Local Address">S/O अधिकार साहेबराव पाटील, साने गुरुजी चौक, मु/पो पातोंडा, जळगाव, महाराष्ट्र - 425401</textarea>
+            <textarea id="in-addr-local" rows="2" placeholder="Auto Translate">S/O अधिकार साहेबराव पाटील, साने गुरुजी चौक, मु/पो पातोंडा, जळगाव, महाराष्ट्र - 425401</textarea>
           </div>
         </div>
       </div>
 
       <!-- Section, Photo & Card Numbers Position Controls -->
-      <div class="pos-section">
+      <div class="pos-section" id="posSectionPanel">
         <h3>✥ Move Sections, Photo & Card Numbers (Buttons ya Mouse Drag se)</h3>
         <div class="pos-grid">
           <!-- Upper Section -->
@@ -926,15 +1031,15 @@
           <!-- Photo -->
           <div class="pos-card">
             <div class="pos-info">
-              <span class="pos-title">4. Applicant Photo</span>
-              <span class="pos-coords" id="coord-photo">X: 0mm, Y: 0mm</span>
-              <button class="btn-reset-pos" onclick="resetSection('photo')">Reset</button>
+              <span class="pos-title">4. Applicant Photo (8-Pt Resize)</span>
+              <span class="pos-coords" id="coord-photo">X: 15.5, Y: 236 (20.5×30)</span>
+              <button class="btn-reset-pos" onclick="resetPhoto()">Reset</button>
             </div>
             <div class="dpad">
-              <button class="up" onclick="nudgeSection('photo', 0, -1)">▲</button>
-              <button class="left" onclick="nudgeSection('photo', -1, 0)">◄</button>
-              <button class="down" onclick="nudgeSection('photo', 0, 1)">▼</button>
-              <button class="right" onclick="nudgeSection('photo', 1, 0)">►</button>
+              <button class="up" onclick="nudgePhoto(0, -1)">▲</button>
+              <button class="left" onclick="nudgePhoto(-1, 0)">◄</button>
+              <button class="down" onclick="nudgePhoto(0, 1)">▼</button>
+              <button class="right" onclick="nudgePhoto(1, 0)">►</button>
             </div>
           </div>
 
@@ -986,7 +1091,7 @@
       </div>
 
       <!-- QR Code Settings -->
-      <div class="qr-section">
+      <div class="qr-section" id="qrSectionPanel">
         <div class="qr-header-row">
           <h3>QR Code Settings</h3>
           <button class="btn btn-add-qr" onclick="addQRCode()">➕ Add More QR Code</button>
@@ -1012,11 +1117,19 @@
             <div id="out-mid-number" class="overlay-item"></div>
           </div>
 
-          <!-- Section 4: Photo -->
-          <div class="section-group" id="sec-photo">
-            <div id="out-photo-box" class="overlay-item">
+          <!-- Section 4: Photo with 8 Narrow Resize Handles -->
+          <div id="out-photo-box" class="overlay-item">
+            <div class="photo-clip">
               <img id="out-photo" alt="Uploaded Photo" />
             </div>
+            <div class="resize-handle nw" data-dir="nw"></div>
+            <div class="resize-handle n"  data-dir="n"></div>
+            <div class="resize-handle ne" data-dir="ne"></div>
+            <div class="resize-handle e"  data-dir="e"></div>
+            <div class="resize-handle se" data-dir="se"></div>
+            <div class="resize-handle s"  data-dir="s"></div>
+            <div class="resize-handle sw" data-dir="sw"></div>
+            <div class="resize-handle w"  data-dir="w"></div>
           </div>
 
           <!-- Section 2: Below Left Section (Details Only) -->
@@ -1054,6 +1167,11 @@
     const bgImage = document.getElementById('bgImage');
     const btnMoveBg = document.getElementById('btnMoveBg');
     const btnMoveSec = document.getElementById('btnMoveSec');
+    const btnMasterLock = document.getElementById('btnMasterLock');
+    const btnClearBg = document.getElementById('btnClearBg');
+    const posSectionPanel = document.getElementById('posSectionPanel');
+    const qrSectionPanel = document.getElementById('qrSectionPanel');
+    const transStatus = document.getElementById('transStatus');
 
     // Auto-Fit A4 Page inside Desktop Screen without Scrollbars
     function fitA4ToDesktop() {
@@ -1073,6 +1191,31 @@
     window.addEventListener('load', fitA4ToDesktop);
 
     // ==========================================
+    // 0. Master Lock / Unlock All Feature
+    // ==========================================
+    let isAllLocked = false;
+
+    function toggleMasterLock() {
+      isAllLocked = !isAllLocked;
+
+      if (isAllLocked) {
+        if (bgMoveMode) toggleMoveBg();
+        if (secMoveMode) toggleMoveSections();
+      }
+
+      btnMasterLock.classList.toggle('locked', isAllLocked);
+      btnMasterLock.textContent = isAllLocked ? '🔒 Unlock All' : '🔓 Lock All';
+
+      btnMoveBg.disabled = isAllLocked;
+      btnMoveSec.disabled = isAllLocked;
+      btnClearBg.disabled = isAllLocked;
+
+      a4Page.classList.toggle('master-locked', isAllLocked);
+      posSectionPanel.classList.toggle('is-locked', isAllLocked);
+      qrSectionPanel.classList.toggle('is-locked', isAllLocked);
+    }
+
+    // ==========================================
     // 1. Background Move / Drag Feature
     // ==========================================
     let bgMoveMode = false;
@@ -1080,6 +1223,7 @@
     let bgY = 0;
 
     function toggleMoveBg() {
+      if (isAllLocked && !bgMoveMode) return;
       if (!bgMoveMode && secMoveMode) toggleMoveSections();
       bgMoveMode = !bgMoveMode;
       btnMoveBg.classList.toggle('active', bgMoveMode);
@@ -1089,7 +1233,7 @@
     }
 
     bgImage.addEventListener('mousedown', function (e) {
-      if (!bgMoveMode) return;
+      if (!bgMoveMode || isAllLocked) return;
       e.preventDefault();
 
       const rect = a4Page.getBoundingClientRect();
@@ -1120,7 +1264,7 @@
     });
 
     document.addEventListener('keydown', function (e) {
-      if (!bgMoveMode) return;
+      if (!bgMoveMode || isAllLocked) return;
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
         e.preventDefault();
         const step = 0.5;
@@ -1134,20 +1278,112 @@
     });
 
     // ==========================================
-    // 2. Section, Photo & Card Numbers Move Feature
+    // 2. Photo Direct Drag & 8-Point Resize
+    // ==========================================
+    const photoBoxEl = document.getElementById('out-photo-box');
+    const photoState = { left: 15.5, top: 236.0, width: 20.5, height: 30.0 };
+
+    function applyPhotoGeometry() {
+      photoBoxEl.style.left = photoState.left + 'mm';
+      photoBoxEl.style.top = photoState.top + 'mm';
+      photoBoxEl.style.width = photoState.width + 'mm';
+      photoBoxEl.style.height = photoState.height + 'mm';
+      const label = document.getElementById('coord-photo');
+      if (label) {
+        label.textContent = `X:${photoState.left}, Y:${photoState.top} (${photoState.width}×${photoState.height})`;
+      }
+    }
+
+    function nudgePhoto(dx, dy) {
+      if (isAllLocked) return;
+      photoState.left = +(photoState.left + dx).toFixed(1);
+      photoState.top = +(photoState.top + dy).toFixed(1);
+      applyPhotoGeometry();
+    }
+
+    function resetPhoto() {
+      if (isAllLocked) return;
+      photoState.left = 15.5;
+      photoState.top = 236.0;
+      photoState.width = 20.5;
+      photoState.height = 30.0;
+      applyPhotoGeometry();
+    }
+
+    // Direct Drag & 8-Point Resize Mouse Handler
+    photoBoxEl.addEventListener('mousedown', function (e) {
+      if (isAllLocked || bgMoveMode) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const rect = a4Page.getBoundingClientRect();
+      const pxPerMmX = rect.width / 210;
+      const pxPerMmY = rect.height / 297;
+
+      const startMouseX = e.clientX;
+      const startMouseY = e.clientY;
+      const startL = photoState.left;
+      const startT = photoState.top;
+      const startW = photoState.width;
+      const startH = photoState.height;
+
+      const handleDir = e.target.classList.contains('resize-handle') ? e.target.dataset.dir : null;
+      const minSize = 6; // minimum 6mm
+
+      function onMouseMove(ev) {
+        const dx = (ev.clientX - startMouseX) / pxPerMmX;
+        const dy = (ev.clientY - startMouseY) / pxPerMmY;
+
+        if (!handleDir) {
+          // Move photo directly
+          photoState.left = +(startL + dx).toFixed(1);
+          photoState.top = +(startT + dy).toFixed(1);
+        } else {
+          // 8-Point Resize
+          if (handleDir.includes('e')) {
+            photoState.width = Math.max(minSize, +(startW + dx).toFixed(1));
+          }
+          if (handleDir.includes('s')) {
+            photoState.height = Math.max(minSize, +(startH + dy).toFixed(1));
+          }
+          if (handleDir.includes('w')) {
+            const newW = Math.max(minSize, +(startW - dx).toFixed(1));
+            photoState.left = +(startL + (startW - newW)).toFixed(1);
+            photoState.width = newW;
+          }
+          if (handleDir.includes('n')) {
+            const newH = Math.max(minSize, +(startH - dy).toFixed(1));
+            photoState.top = +(startT + (startH - newH)).toFixed(1);
+            photoState.height = newH;
+          }
+        }
+        applyPhotoGeometry();
+      }
+
+      function onMouseUp() {
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+      }
+
+      document.addEventListener('mousemove', onMouseMove);
+      document.addEventListener('mouseup', onMouseUp);
+    });
+
+    // ==========================================
+    // 3. Section & Card Numbers Move Feature
     // ==========================================
     let secMoveMode = false;
     const sectionOffsets = {
       upper: { x: 0, y: 0, el: document.getElementById('sec-upper') },
       belowLeft: { x: 0, y: 0, el: document.getElementById('sec-belowLeft') },
       backRight: { x: 0, y: 0, el: document.getElementById('sec-backRight') },
-      photo: { x: 0, y: 0, el: document.getElementById('sec-photo') },
       cardNumUpper: { x: 0, y: 0, el: document.getElementById('sec-cardNumUpper') },
       cardNumBelow: { x: 0, y: 0, el: document.getElementById('sec-cardNumBelow') },
       cardNumBackBelow: { x: 0, y: 0, el: document.getElementById('sec-cardNumBackBelow') }
     };
 
     function toggleMoveSections() {
+      if (isAllLocked && !secMoveMode) return;
       if (!secMoveMode && bgMoveMode) toggleMoveBg();
       secMoveMode = !secMoveMode;
       btnMoveSec.classList.toggle('active', secMoveMode);
@@ -1163,6 +1399,7 @@
     }
 
     function nudgeSection(key, dx, dy) {
+      if (isAllLocked) return;
       const sec = sectionOffsets[key];
       sec.x = +(sec.x + dx).toFixed(1);
       sec.y = +(sec.y + dy).toFixed(1);
@@ -1170,17 +1407,17 @@
     }
 
     function resetSection(key) {
+      if (isAllLocked) return;
       const sec = sectionOffsets[key];
       sec.x = 0;
       sec.y = 0;
       applySectionTransform(key);
     }
 
-    // Attach Mouse Drag to each Section & Card Number Group
     Object.keys(sectionOffsets).forEach(key => {
       const sec = sectionOffsets[key];
       sec.el.addEventListener('mousedown', function (e) {
-        if (!secMoveMode) return;
+        if (!secMoveMode || isAllLocked) return;
         e.preventDefault();
         e.stopPropagation();
 
@@ -1212,7 +1449,7 @@
     });
 
     // ==========================================
-    // 3. Form & Live Coordinate Sync
+    // 4. Form, Auto-Translation & Live Sync
     // ==========================================
     const inCardNo = document.getElementById('in-cardno');
     const inFullName = document.getElementById('in-fullname');
@@ -1245,12 +1482,49 @@
     const qrLayer = document.getElementById('qrLayer');
     const qrControlsContainer = document.getElementById('qrControlsContainer');
 
+    // Language Dictionary (Marathi, Hindi, Gujarati)
     const langDict = {
       mr: { dob: 'जन्म तारीख', addrTitle: 'पत्ता:', MALE: 'पुरुष', FEMALE: 'स्त्री', OTHER: 'इतर' },
-      hi: { dob: 'जन्म तिथि', addrTitle: 'पता:', MALE: 'पुरुष', FEMALE: 'महिला', OTHER: 'अन्य' }
+      hi: { dob: 'जन्म तिथि', addrTitle: 'पता:', MALE: 'पुरुष', FEMALE: 'महिला', OTHER: 'अन्य' },
+      gu: { dob: 'જન્મ તારીખ', addrTitle: 'સરનામું:', MALE: 'પુરુષ', FEMALE: 'સ્ત્રી', OTHER: 'અન્ય' }
     };
 
-    function updateLocalAutoFields() {
+    async function translateText(text, targetLang) {
+      if (!text || !text.trim()) return '';
+      try {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data[0]) {
+          return data[0].map(item => item[0]).join('');
+        }
+      } catch (err) {
+        console.error('Translation error:', err);
+      }
+      return text;
+    }
+
+    let transTimer = null;
+    function triggerAutoTranslate(immediate = false) {
+      clearTimeout(transTimer);
+      const run = async () => {
+        const lang = inLang.value;
+        transStatus.textContent = 'Translating...';
+        const [tName, tAddr] = await Promise.all([
+          translateText(inFullName.value.trim(), lang),
+          translateText(inFullAddrEn.value.trim(), lang)
+        ]);
+        if (tName) inNameLocal.value = tName;
+        if (tAddr) inAddrLocal.value = tAddr;
+        transStatus.textContent = 'Auto-Translate ON ✓';
+        syncAllText();
+      };
+
+      if (immediate) run();
+      else transTimer = setTimeout(run, 550);
+    }
+
+    function updateLocalAutoFields(doTranslate = false) {
       const lang = inLang.value;
       const dict = langDict[lang] || langDict.mr;
       inDobLocal.value = dict.dob;
@@ -1260,10 +1534,11 @@
         inGenderLocal.value = '';
       }
       syncAllText();
+      if (doTranslate) triggerAutoTranslate(true);
     }
 
-    inLang.addEventListener('change', updateLocalAutoFields);
-    inGender.addEventListener('change', updateLocalAutoFields);
+    inLang.addEventListener('change', () => updateLocalAutoFields(true));
+    inGender.addEventListener('change', () => updateLocalAutoFields(false));
 
     inCardNo.addEventListener('input', function () {
       let digits = this.value.replace(/\D/g, '').slice(0, 12);
@@ -1271,7 +1546,7 @@
       syncAllText();
     });
 
-    function buildCommonAddress() {
+    function buildCommonAddress(autoTrans = true) {
       const parts = [];
       if (inGuardian.value.trim()) parts.push(inGuardian.value.trim());
       if (inHouseNo.value.trim()) parts.push(inHouseNo.value.trim());
@@ -1287,10 +1562,21 @@
 
       inFullAddrEn.value = parts.join(', ');
       syncAllText();
+      if (autoTrans) triggerAutoTranslate(false);
     }
 
     [inGuardian, inHouseNo, inLocality, inPO, inDistrict, inState, inPincode].forEach(el => {
-      el.addEventListener('input', buildCommonAddress);
+      el.addEventListener('input', () => buildCommonAddress(true));
+    });
+
+    inFullName.addEventListener('input', () => {
+      syncAllText();
+      triggerAutoTranslate(false);
+    });
+
+    inFullAddrEn.addEventListener('input', () => {
+      syncAllText();
+      triggerAutoTranslate(false);
     });
 
     function syncAllText() {
@@ -1307,7 +1593,6 @@
       const addrLocal = inAddrLocal.value.trim();
       const dict = langDict[inLang.value] || langDict.mr;
 
-      // 1. Top-Left Address Block
       let topLines = ['To'];
       if (nameLocal) topLines.push(nameLocal);
       if (fullName) topLines.push(fullName);
@@ -1318,12 +1603,10 @@
       if (mobile) topLines.push('Mobile: ' + mobile);
       outTopAddress.textContent = topLines.join('\n');
 
-      // 2, 5, 8. Card Number
       outMidNumber.textContent = cardNo;
       outBottomLeftNumber.textContent = cardNo;
       outBottomRightNumber.textContent = cardNo;
 
-      // 4. Bottom-Left Card Details
       let bottomLines = [];
       if (nameLocal) bottomLines.push(nameLocal);
       if (fullName) bottomLines.push(fullName);
@@ -1331,25 +1614,22 @@
       bottomLines.push(`${genderLocal}/ ${gender}`);
       outBottomDetails.textContent = bottomLines.join('\n');
 
-      // 6. Vertical Date
       outVerticalDate.textContent = vDate ? `Details as on: ${vDate}` : '';
 
-      // 7. Bottom-Right Address Block
       let rightBlock = `${dict.addrTitle}\n${addrLocal}\n\nAddress:\n${commonAddrEn}`;
       outRightAddress.textContent = rightBlock;
 
-      // Update Auto QR Codes
       qrList.forEach(qr => {
         if (qr.useAutoText) renderQRCodeImage(qr);
       });
     }
 
-    [inFullName, inNameLocal, inDob, inDobLocal, inGenderLocal, inMobile, inVDate, inFullAddrEn, inAddrLocal].forEach(el => {
+    [inNameLocal, inDob, inDobLocal, inGenderLocal, inMobile, inVDate, inAddrLocal].forEach(el => {
       el.addEventListener('input', syncAllText);
     });
 
     // ==========================================
-    // 4. QR Code System
+    // 5. QR Code System
     // ==========================================
     let qrList = [];
     let qrCounter = 0;
@@ -1359,6 +1639,7 @@
     }
 
     function addQRCode(defaultX = 172, defaultY = 236, defaultSize = 26) {
+      if (isAllLocked) return;
       qrCounter++;
       const qr = {
         id: 'qr-' + qrCounter,
@@ -1390,7 +1671,7 @@
       div.appendChild(canvas);
 
       div.addEventListener('mousedown', function (e) {
-        if (qr.locked) return;
+        if (qr.locked || isAllLocked) return;
         e.preventDefault();
 
         const rect = a4Page.getBoundingClientRect();
@@ -1498,6 +1779,7 @@
     }
 
     function toggleLockQR(id) {
+      if (isAllLocked) return;
       const qr = qrList.find(q => q.id === id);
       if (!qr) return;
       qr.locked = !qr.locked;
@@ -1510,6 +1792,7 @@
     }
 
     function resizeQR(id, newSize) {
+      if (isAllLocked) return;
       const qr = qrList.find(q => q.id === id);
       if (!qr) return;
       qr.size = parseFloat(newSize);
@@ -1523,6 +1806,7 @@
     }
 
     function moveQRInput(id, axis, val) {
+      if (isAllLocked) return;
       const qr = qrList.find(q => q.id === id);
       if (!qr || qr.locked) return;
       const num = parseFloat(val) || 0;
@@ -1532,6 +1816,7 @@
     }
 
     function toggleAutoText(id, isAuto) {
+      if (isAllLocked) return;
       const qr = qrList.find(q => q.id === id);
       if (!qr) return;
       qr.useAutoText = isAuto;
@@ -1540,6 +1825,7 @@
     }
 
     function updateCustomQRText(id, val) {
+      if (isAllLocked) return;
       const qr = qrList.find(q => q.id === id);
       if (!qr) return;
       qr.customText = val;
@@ -1547,6 +1833,7 @@
     }
 
     function deleteQR(id) {
+      if (isAllLocked) return;
       qrList = qrList.filter(q => q.id !== id);
       const el = document.getElementById(id);
       if (el) el.remove();
@@ -1570,6 +1857,7 @@
     });
 
     function clearBackground() {
+      if (isAllLocked) return;
       bgX = 0;
       bgY = 0;
       bgImage.style.left = '0mm';
@@ -1589,12 +1877,14 @@
         const photoImg = document.getElementById('out-photo');
         photoImg.src = event.target.result;
         photoImg.style.display = 'block';
+        photoBoxEl.classList.add('has-photo');
       };
       reader.readAsDataURL(file);
     });
 
     // Initial Load
-    buildCommonAddress();
+    buildCommonAddress(false);
+    applyPhotoGeometry();
     addQRCode(172, 236, 26);
     fitA4ToDesktop();
   </script>
