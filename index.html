@@ -270,6 +270,11 @@
       gap: 8px;
     }
 
+    .pos-card.card-num-ctrl {
+      background: #f5f3ff;
+      border-color: #c4b5fd;
+    }
+
     .pos-info {
       display: flex;
       flex-direction: column;
@@ -280,6 +285,10 @@
       font-size: 12px;
       font-weight: 700;
       color: #1e293b;
+    }
+
+    .pos-card.card-num-ctrl .pos-title {
+      color: #5b21b6;
     }
 
     .pos-coords {
@@ -307,6 +316,7 @@
       grid-template-columns: repeat(3, 24px);
       grid-template-rows: repeat(2, 24px);
       gap: 3px;
+      flex-shrink: 0;
     }
 
     .dpad button {
@@ -504,6 +514,11 @@
       background: rgba(14, 165, 233, 0.06);
     }
 
+    .a4-page.sec-moving .section-group.card-num-group .overlay-item {
+      outline: 1.5px dashed #7c3aed;
+      background: rgba(124, 58, 237, 0.08);
+    }
+
     .a4-page.sec-moving #out-photo-box {
       outline: 1.5px dashed #dc2626;
       background: rgba(239, 68, 68, 0.08);
@@ -530,7 +545,7 @@
       line-height: 1.45;
     }
 
-    /* 2. Left-Middle Number */
+    /* 2. Left-Middle Number (Card Number Upper) */
     #out-mid-number {
       left: 30.0mm;
       top: 198.5mm;
@@ -573,7 +588,7 @@
       line-height: 1.5;
     }
 
-    /* 5. Bottom-Left Number */
+    /* 5. Bottom-Left Number (Card Number Below) */
     #out-bottom-left-number {
       left: 30.0mm;
       top: 283.5mm;
@@ -608,7 +623,7 @@
       line-height: 1.35;
     }
 
-    /* 8. Bottom-Right Number */
+    /* 8. Bottom-Right Number (Card Number Back Side Below) */
     #out-bottom-right-number {
       left: 133.0mm;
       top: 278.5mm;
@@ -693,6 +708,7 @@
 
       .bg-layer.movable,
       .a4-page.sec-moving .section-group .overlay-item,
+      .a4-page.sec-moving .section-group.card-num-group .overlay-item,
       .a4-page.sec-moving #out-photo-box {
         outline: none !important;
         background: transparent !important;
@@ -858,14 +874,14 @@
         </div>
       </div>
 
-      <!-- Section & Photo Position Controls -->
+      <!-- Section, Photo & Card Numbers Position Controls -->
       <div class="pos-section">
-        <h3>✥ Move Sections & Photo (Buttons ya Mouse Drag se)</h3>
+        <h3>✥ Move Sections, Photo & Card Numbers (Buttons ya Mouse Drag se)</h3>
         <div class="pos-grid">
           <!-- Upper Section -->
           <div class="pos-card">
             <div class="pos-info">
-              <span class="pos-title">1. Upper Section</span>
+              <span class="pos-title">1. Upper Section (Address)</span>
               <span class="pos-coords" id="coord-upper">X: 0mm, Y: 0mm</span>
               <button class="btn-reset-pos" onclick="resetSection('upper')">Reset</button>
             </div>
@@ -921,6 +937,51 @@
               <button class="right" onclick="nudgeSection('photo', 1, 0)">►</button>
             </div>
           </div>
+
+          <!-- Special: Card Number Upper -->
+          <div class="pos-card card-num-ctrl">
+            <div class="pos-info">
+              <span class="pos-title">5. Card Number Upper</span>
+              <span class="pos-coords" id="coord-cardNumUpper">X: 0mm, Y: 0mm</span>
+              <button class="btn-reset-pos" onclick="resetSection('cardNumUpper')">Reset</button>
+            </div>
+            <div class="dpad">
+              <button class="up" onclick="nudgeSection('cardNumUpper', 0, -1)">▲</button>
+              <button class="left" onclick="nudgeSection('cardNumUpper', -1, 0)">◄</button>
+              <button class="down" onclick="nudgeSection('cardNumUpper', 0, 1)">▼</button>
+              <button class="right" onclick="nudgeSection('cardNumUpper', 1, 0)">►</button>
+            </div>
+          </div>
+
+          <!-- Special: Card Number Below -->
+          <div class="pos-card card-num-ctrl">
+            <div class="pos-info">
+              <span class="pos-title">6. Card Number Below</span>
+              <span class="pos-coords" id="coord-cardNumBelow">X: 0mm, Y: 0mm</span>
+              <button class="btn-reset-pos" onclick="resetSection('cardNumBelow')">Reset</button>
+            </div>
+            <div class="dpad">
+              <button class="up" onclick="nudgeSection('cardNumBelow', 0, -1)">▲</button>
+              <button class="left" onclick="nudgeSection('cardNumBelow', -1, 0)">◄</button>
+              <button class="down" onclick="nudgeSection('cardNumBelow', 0, 1)">▼</button>
+              <button class="right" onclick="nudgeSection('cardNumBelow', 1, 0)">►</button>
+            </div>
+          </div>
+
+          <!-- Special: Card Number Back Side Below -->
+          <div class="pos-card card-num-ctrl">
+            <div class="pos-info">
+              <span class="pos-title">7. Card Number Back Side Below</span>
+              <span class="pos-coords" id="coord-cardNumBackBelow">X: 0mm, Y: 0mm</span>
+              <button class="btn-reset-pos" onclick="resetSection('cardNumBackBelow')">Reset</button>
+            </div>
+            <div class="dpad">
+              <button class="up" onclick="nudgeSection('cardNumBackBelow', 0, -1)">▲</button>
+              <button class="left" onclick="nudgeSection('cardNumBackBelow', -1, 0)">◄</button>
+              <button class="down" onclick="nudgeSection('cardNumBackBelow', 0, 1)">▼</button>
+              <button class="right" onclick="nudgeSection('cardNumBackBelow', 1, 0)">►</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -941,9 +1002,13 @@
           <!-- Background Layer -->
           <img id="bgImage" class="bg-layer" alt="Background Template" />
 
-          <!-- Section 1: Upper Section -->
+          <!-- Section 1: Upper Section (Address Only) -->
           <div class="section-group" id="sec-upper">
             <div id="out-top-address" class="overlay-item"></div>
+          </div>
+
+          <!-- Special 5: Card Number Upper -->
+          <div class="section-group card-num-group" id="sec-cardNumUpper">
             <div id="out-mid-number" class="overlay-item"></div>
           </div>
 
@@ -954,16 +1019,24 @@
             </div>
           </div>
 
-          <!-- Section 2: Below Left Section -->
+          <!-- Section 2: Below Left Section (Details Only) -->
           <div class="section-group" id="sec-belowLeft">
             <div id="out-bottom-details" class="overlay-item"></div>
+          </div>
+
+          <!-- Special 6: Card Number Below -->
+          <div class="section-group card-num-group" id="sec-cardNumBelow">
             <div id="out-bottom-left-number" class="overlay-item"></div>
           </div>
 
-          <!-- Section 3: Back / Side Below Section -->
+          <!-- Section 3: Back / Side Below Section (Date + Address Only) -->
           <div class="section-group" id="sec-backRight">
             <div id="out-vertical-date" class="overlay-item"></div>
             <div id="out-right-address" class="overlay-item"></div>
+          </div>
+
+          <!-- Special 7: Card Number Back Side Below -->
+          <div class="section-group card-num-group" id="sec-cardNumBackBelow">
             <div id="out-bottom-right-number" class="overlay-item"></div>
           </div>
 
@@ -1061,14 +1134,17 @@
     });
 
     // ==========================================
-    // 2. Section & Photo Block Move Feature
+    // 2. Section, Photo & Card Numbers Move Feature
     // ==========================================
     let secMoveMode = false;
     const sectionOffsets = {
       upper: { x: 0, y: 0, el: document.getElementById('sec-upper') },
       belowLeft: { x: 0, y: 0, el: document.getElementById('sec-belowLeft') },
       backRight: { x: 0, y: 0, el: document.getElementById('sec-backRight') },
-      photo: { x: 0, y: 0, el: document.getElementById('sec-photo') }
+      photo: { x: 0, y: 0, el: document.getElementById('sec-photo') },
+      cardNumUpper: { x: 0, y: 0, el: document.getElementById('sec-cardNumUpper') },
+      cardNumBelow: { x: 0, y: 0, el: document.getElementById('sec-cardNumBelow') },
+      cardNumBackBelow: { x: 0, y: 0, el: document.getElementById('sec-cardNumBackBelow') }
     };
 
     function toggleMoveSections() {
@@ -1100,7 +1176,7 @@
       applySectionTransform(key);
     }
 
-    // Attach Mouse Drag to each Section Group
+    // Attach Mouse Drag to each Section & Card Number Group
     Object.keys(sectionOffsets).forEach(key => {
       const sec = sectionOffsets[key];
       sec.el.addEventListener('mousedown', function (e) {
