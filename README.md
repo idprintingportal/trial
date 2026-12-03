@@ -5,24 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>A4 Coordinate & QR Print Studio</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
-  <!-- Reliable QR Code Library (Supports Long Hindi/Marathi UTF-8 Text) -->
+  <!-- Reliable QR Code Library -->
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
   <style>
     * {
       box-sizing: border-box;
     }
 
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden; /* Full Desktop Fit - No Outer Scrollbars */
       font-family: 'Segoe UI', 'Noto Sans Devanagari', sans-serif;
       background: #e5e7eb;
       color: #1f2937;
+      display: flex;
+      flex-direction: column;
     }
 
     /* Top Header Bar */
     .topbar {
-      position: sticky;
-      top: 0;
+      flex-shrink: 0;
       z-index: 100;
       background: #111827;
       color: #ffffff;
@@ -30,7 +35,6 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 10px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     }
@@ -45,27 +49,11 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .zoom-control {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: #1f2937;
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 12.5px;
-    }
-
-    .zoom-control input {
-      width: 80px;
-      cursor: pointer;
     }
 
     .btn {
       border: none;
-      padding: 8px 13px;
+      padding: 8px 14px;
       border-radius: 6px;
       font-size: 13px;
       font-weight: 600;
@@ -90,46 +78,50 @@
       color: #fff;
       width: 100%;
       justify-content: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .btn-add-qr:hover { background: #6d28d9; }
 
-    /* Main Workspace */
+    /* Full Desktop Landscape Workspace */
     .workspace {
+      flex: 1;
       display: flex;
-      gap: 20px;
-      padding: 16px;
-      align-items: flex-start;
+      gap: 16px;
+      padding: 14px;
+      width: 100%;
+      height: calc(100vh - 54px);
+      overflow: hidden;
     }
 
     /* Left Form Panel */
     .form-panel {
-      width: 370px;
-      min-width: 320px;
+      width: 420px;
+      min-width: 360px;
+      height: 100%;
       background: #ffffff;
       padding: 16px;
       border-radius: 10px;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-      max-height: calc(100vh - 85px);
       overflow-y: auto;
       flex-shrink: 0;
+      scrollbar-width: thin;
     }
 
     .form-panel h2 {
-      margin: 0 0 12px 0;
-      font-size: 15px;
+      margin: 0 0 10px 0;
+      font-size: 14.5px;
       border-bottom: 1px solid #e5e7eb;
       padding-bottom: 6px;
       color: #111827;
     }
 
     .field-group {
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .field-group label {
       display: block;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       margin-bottom: 4px;
       color: #374151;
@@ -140,22 +132,22 @@
     .field-group textarea,
     .field-group input[type="file"] {
       width: 100%;
-      padding: 7px 9px;
+      padding: 6px 8px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-family: inherit;
     }
 
     .field-group textarea {
       resize: vertical;
-      line-height: 1.4;
+      line-height: 1.35;
     }
 
     /* QR Control Cards */
     .qr-section {
-      margin-top: 16px;
-      padding-top: 12px;
+      margin-top: 14px;
+      padding-top: 10px;
       border-top: 2px solid #e5e7eb;
     }
 
@@ -171,7 +163,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .qr-card-title {
@@ -231,30 +223,34 @@
       cursor: pointer;
     }
 
-    /* Right Preview Panel (Fixed Clipping Bug) */
+    /* Right Preview Panel (Auto-Fit, Zero Scrollbars) */
     .preview-wrapper {
       flex: 1;
-      overflow: auto;
-      padding: 10px;
-      max-height: calc(100vh - 85px);
-      background: #d1d5db;
+      height: 100%;
+      overflow: hidden; /* No sliding bars */
+      background: #cbd5e1;
       border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
     }
 
-    .a4-zoom-container {
-      transform-origin: top left;
-      width: 210mm;
-      height: 297mm;
-      margin: 0 auto;
+    .a4-scale-box {
+      position: relative;
+      flex-shrink: 0;
     }
 
     .a4-page {
-      position: relative;
+      position: absolute;
+      top: 0;
+      left: 0;
       width: 210mm;
       height: 297mm;
       background: #ffffff;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
       overflow: hidden;
+      transform-origin: top left;
       user-select: none;
     }
 
@@ -413,10 +409,12 @@
     }
 
     @media print {
-      body {
+      html, body {
+        width: 210mm;
+        height: 297mm;
+        overflow: visible;
         background: #ffffff;
-        margin: 0;
-        padding: 0;
+        display: block;
       }
 
       .no-print {
@@ -428,17 +426,21 @@
         display: block;
         padding: 0;
         margin: 0;
+        width: 210mm;
+        height: 297mm;
         overflow: visible;
-        max-height: none;
         background: #ffffff;
+        border-radius: 0;
       }
 
-      .a4-zoom-container {
-        transform: none !important;
-        margin: 0 !important;
+      .a4-scale-box {
+        width: 210mm !important;
+        height: 297mm !important;
       }
 
       .a4-page {
+        position: relative !important;
+        transform: none !important;
         width: 210mm !important;
         height: 297mm !important;
         margin: 0 !important;
@@ -459,11 +461,6 @@
   <header class="topbar no-print">
     <h1>A4 Coordinate & QR Print Studio</h1>
     <div class="topbar-actions">
-      <div class="zoom-control">
-        <span>🔍 Zoom:</span>
-        <input type="range" id="zoomRange" min="0.45" max="1.2" step="0.05" value="0.75" />
-        <span id="zoomLabel">75%</span>
-      </div>
       <input type="file" id="bgUpload" accept="image/*" hidden />
       <button class="btn btn-bg" onclick="document.getElementById('bgUpload').click()">
         🖼️ Upload Background
@@ -494,7 +491,7 @@
 
       <div class="field-group">
         <label for="in-top-address">3. Top-Left Address Block</label>
-        <textarea id="in-top-address" rows="7">To
+        <textarea id="in-top-address" rows="6">To
 योगेश अधिकार पाटील
 Yogesh Adhikar Patil
 S/O Adhikar Sahebrao Patil,
@@ -524,7 +521,7 @@ Yogesh Adhikar Patil
 
       <div class="field-group">
         <label for="in-right-address">6. Bottom-Right Address Block</label>
-        <textarea id="in-right-address" rows="6">पत्ता:
+        <textarea id="in-right-address" rows="5">पत्ता:
 S/O अधिकार साहेबराव पाटील, साने गुरुजी चौक, मु/पो पातोंडा, जळगाव,
 महाराष्ट्र - 425401
 
@@ -542,9 +539,9 @@ Maharashtra - 425401</textarea>
       </div>
     </section>
 
-    <!-- Right Live A4 White Preview -->
-    <section class="preview-wrapper">
-      <div class="a4-zoom-container" id="zoomContainer">
+    <!-- Right Live A4 Auto-Fit Preview (Zero Scrollbars) -->
+    <section class="preview-wrapper" id="previewWrapper">
+      <div class="a4-scale-box" id="a4ScaleBox">
         <div class="a4-page" id="a4Page">
           <!-- Background Layer -->
           <img id="bgImage" class="bg-layer" alt="Background Template" />
@@ -571,17 +568,27 @@ Maharashtra - 425401</textarea>
   </main>
 
   <script>
-    // Zoom Control
-    const zoomRange = document.getElementById('zoomRange');
-    const zoomLabel = document.getElementById('zoomLabel');
-    const zoomContainer = document.getElementById('zoomContainer');
+    const previewWrapper = document.getElementById('previewWrapper');
+    const a4ScaleBox = document.getElementById('a4ScaleBox');
+    const a4Page = document.getElementById('a4Page');
 
-    function applyZoom(val) {
-      zoomContainer.style.transform = `scale(${val})`;
-      zoomLabel.textContent = Math.round(val * 100) + '%';
+    // Auto-Fit A4 Page perfectly inside Desktop Screen without any scrollbars
+    function fitA4ToDesktop() {
+      const availW = previewWrapper.clientWidth - 24;
+      const availH = previewWrapper.clientHeight - 24;
+      const naturalW = a4Page.offsetWidth;
+      const naturalH = a4Page.offsetHeight;
+
+      if (!naturalW || !naturalH) return;
+
+      const scale = Math.min(availW / naturalW, availH / naturalH);
+      a4Page.style.transform = `scale(${scale})`;
+      a4ScaleBox.style.width = `${naturalW * scale}px`;
+      a4ScaleBox.style.height = `${naturalH * scale}px`;
     }
-    zoomRange.addEventListener('input', (e) => applyZoom(e.target.value));
-    applyZoom(zoomRange.value);
+
+    window.addEventListener('resize', fitA4ToDesktop);
+    window.addEventListener('load', fitA4ToDesktop);
 
     // Form Elements
     const inNumber = document.getElementById('in-number');
@@ -599,7 +606,6 @@ Maharashtra - 425401</textarea>
     const outRightAddress = document.getElementById('out-right-address');
     const outBottomRightNumber = document.getElementById('out-bottom-right-number');
 
-    const a4Page = document.getElementById('a4Page');
     const qrLayer = document.getElementById('qrLayer');
     const qrControlsContainer = document.getElementById('qrControlsContainer');
 
@@ -607,12 +613,10 @@ Maharashtra - 425401</textarea>
     let qrList = [];
     let qrCounter = 0;
 
-    // Combined Auto Text for QR Code
     function getAutoQRText() {
       return `No: ${inNumber.value}\n${inBottomDetails.value}\n${inRightAddress.value}`.trim();
     }
 
-    // Sync All Texts & Auto QR Codes
     function syncAllText() {
       outTopAddress.textContent = inTopAddress.value;
       outBottomDetails.textContent = inBottomDetails.value;
@@ -635,7 +639,6 @@ Maharashtra - 425401</textarea>
       el.addEventListener('input', syncAllText);
     });
 
-    // Add New QR Code
     function addQRCode(defaultX = 172, defaultY = 236, defaultSize = 26) {
       qrCounter++;
       const qr = {
@@ -654,7 +657,6 @@ Maharashtra - 425401</textarea>
       renderQRCodeImage(qr);
     }
 
-    // Create Draggable QR Element on A4
     function createQROverlayElement(qr) {
       const div = document.createElement('div');
       div.id = qr.id;
@@ -668,7 +670,6 @@ Maharashtra - 425401</textarea>
       const canvas = document.createElement('canvas');
       div.appendChild(canvas);
 
-      // Drag Logic (Accounts for Zoom Scale)
       div.addEventListener('mousedown', function (e) {
         if (qr.locked) return;
         e.preventDefault();
@@ -710,7 +711,6 @@ Maharashtra - 425401</textarea>
       qrLayer.appendChild(div);
     }
 
-    // Generate High-Res QR on Canvas
     function renderQRCodeImage(qr) {
       const container = document.getElementById(qr.id);
       if (!container) return;
@@ -734,7 +734,6 @@ Maharashtra - 425401</textarea>
       }
     }
 
-    // Render QR Control Cards in Left Panel
     function renderQRControls() {
       qrControlsContainer.innerHTML = '';
 
@@ -876,6 +875,7 @@ Maharashtra - 425401</textarea>
     // Initial Load
     syncAllText();
     addQRCode(172, 236, 26);
+    fitA4ToDesktop();
   </script>
 </body>
 </html>
