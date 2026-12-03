@@ -1577,6 +1577,19 @@
       return text;
     }
 
+    // Keep S/o, W/o, C/o, D/o common across all languages without translating them
+    async function translateAddressKeepPrefix(addrText, targetLang) {
+      if (!addrText || !addrText.trim()) return '';
+      const prefixMatch = addrText.match(/^\s*(S\/o|W\/o|C\/o|D\/o)\s+/i);
+      if (prefixMatch) {
+        const originalPrefix = prefixMatch[1];
+        const restOfAddr = addrText.slice(prefixMatch[0].length);
+        const translatedRest = await translateText(restOfAddr, targetLang);
+        return `${originalPrefix} ${translatedRest}`.trim();
+      }
+      return await translateText(addrText, targetLang);
+    }
+
     let transTimer = null;
     function triggerAutoTranslate(immediate = false) {
       clearTimeout(transTimer);
@@ -1585,7 +1598,7 @@
         transStatus.textContent = 'Translating...';
         const [tName, tAddr] = await Promise.all([
           translateText(inFullName.value.trim(), lang),
-          translateText(inFullAddrEn.value.trim(), lang)
+          translateAddressKeepPrefix(inFullAddrEn.value.trim(), lang)
         ]);
         if (tName) inNameLocal.value = tName;
         if (tAddr) inAddrLocal.value = tAddr;
