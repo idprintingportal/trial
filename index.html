@@ -1135,7 +1135,7 @@
       </div>
     </section>
 
-    <!-- Right Live Auto-Fit Preview (Adapts to Background Size) -->
+    <!-- Right Live Auto-Fit Preview (Adapts to Background Aspect Ratio at 210mm Scale) -->
     <section class="preview-wrapper" id="previewWrapper">
       <div class="a4-scale-box" id="a4ScaleBox">
         <div class="a4-page" id="a4Page">
@@ -1215,7 +1215,7 @@
     const transStatus = document.getElementById('transStatus');
     const dynamicPrintStyle = document.getElementById('dynamicPrintStyle');
 
-    // Dynamic Page Dimensions (Default A4, auto-adapts to uploaded background)
+    // Dynamic Page Dimensions (Normalized to 210mm width so text never shrinks on 600/1200 DPI images)
     let pageWidthMm = 210;
     let pageHeightMm = 297;
 
@@ -1946,7 +1946,7 @@
     }
 
     // ==========================================
-    // 6. Background Upload (JPG/PNG & PDF) + Auto Page Size
+    // 6. Background Upload (JPG/PNG & PDF - Any DPI Compatible)
     // ==========================================
     document.getElementById('bgUpload').addEventListener('change', async function (e) {
       const file = e.target.files[0];
@@ -1971,11 +1971,10 @@
           const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
           const page = await pdf.getPage(1);
 
-          // Match exact PDF physical size in mm (72 pt = 25.4 mm)
+          // Normalize width to 210mm and adapt height to exact PDF aspect ratio
           const baseViewport = page.getViewport({ scale: 1 });
-          const wMm = (baseViewport.width * 25.4) / 72;
-          const hMm = (baseViewport.height * 25.4) / 72;
-          setPageSize(wMm, hMm);
+          const aspectRatio = baseViewport.height / baseViewport.width;
+          setPageSize(210, 210 * aspectRatio);
 
           const viewport = page.getViewport({ scale: 2.5 });
           const canvas = document.createElement('canvas');
@@ -1995,11 +1994,10 @@
         reader.onload = function (event) {
           const tempImg = new Image();
           tempImg.onload = function () {
-            // Auto-detect physical size in mm (300 DPI for high-res scans, 96 DPI for standard images)
-            const dpi = (tempImg.naturalWidth > 1200 || tempImg.naturalHeight > 1200) ? 300 : 96;
-            const wMm = (tempImg.naturalWidth * 25.4) / dpi;
-            const hMm = (tempImg.naturalHeight * 25.4) / dpi;
-            setPageSize(wMm, hMm);
+            // Works for ANY DPI (96, 300, 600, 1200 DPI):
+            // Keeps 210mm base width so text stays perfectly proportional, adapts height to image ratio
+            const aspectRatio = tempImg.naturalHeight / tempImg.naturalWidth;
+            setPageSize(210, 210 * aspectRatio);
 
             bgImage.src = event.target.result;
             bgImage.style.display = 'block';
@@ -2022,7 +2020,7 @@
       bgImage.style.display = 'none';
       document.getElementById('bgUpload').value = '';
       if (bgMoveMode) toggleMoveBg();
-      setPageSize(210, 297); // Reset to default A4 when BG removed
+      setPageSize(210, 297);
     }
 
     // Photo Upload
