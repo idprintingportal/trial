@@ -7,6 +7,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
   <!-- Reliable QR Code Library -->
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+  <!-- PDF.js for PDF Background Support -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -51,6 +53,28 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+    }
+
+    .bg-size-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e293b;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .bg-size-control input[type="range"] {
+      width: 78px;
+      cursor: pointer;
+    }
+
+    .bg-size-control.is-locked {
+      opacity: 0.45;
+      pointer-events: none;
     }
 
     .btn {
@@ -216,6 +240,23 @@
     .field-group textarea {
       resize: vertical;
       line-height: 1.4;
+    }
+
+    /* Guardian Prefix + Input Group */
+    .guardian-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .guardian-group select {
+      width: 72px;
+      flex-shrink: 0;
+      padding: 8px 6px;
+      font-weight: 600;
+    }
+
+    .guardian-group input {
+      flex: 1;
     }
 
     .file-box {
@@ -528,6 +569,7 @@
       z-index: 1;
       pointer-events: none;
       display: none;
+      transform-origin: top left;
     }
 
     .bg-layer.movable {
@@ -627,7 +669,7 @@
     #out-photo {
       width: 100%;
       height: 100%;
-      object-fit: fill; /* Stretch / Squeeze without cutting head */
+      object-fit: fill;
       display: none;
       pointer-events: none;
     }
@@ -647,13 +689,11 @@
       display: block;
     }
 
-    /* Corners */
     .resize-handle.nw { top: -0.75mm; left: -0.75mm; cursor: nwse-resize; }
     .resize-handle.ne { top: -0.75mm; right: -0.75mm; cursor: nesw-resize; }
     .resize-handle.sw { bottom: -0.75mm; left: -0.75mm; cursor: nesw-resize; }
     .resize-handle.se { bottom: -0.75mm; right: -0.75mm; cursor: nwse-resize; }
 
-    /* Mid-Edges (Narrow Bars) */
     .resize-handle.n  { top: -0.6mm; left: 50%; transform: translateX(-50%); width: 3.2mm; height: 1.1mm; cursor: ns-resize; }
     .resize-handle.s  { bottom: -0.6mm; left: 50%; transform: translateX(-50%); width: 3.2mm; height: 1.1mm; cursor: ns-resize; }
     .resize-handle.w  { left: -0.6mm; top: 50%; transform: translateY(-50%); width: 1.1mm; height: 3.2mm; cursor: ew-resize; }
@@ -827,10 +867,15 @@
   <header class="topbar no-print">
     <h1>A4 Coordinate & QR Print Studio</h1>
     <div class="topbar-actions">
-      <input type="file" id="bgUpload" accept="image/*" hidden />
+      <input type="file" id="bgUpload" accept="image/*,.pdf,application/pdf" hidden />
       <button class="btn btn-bg" onclick="document.getElementById('bgUpload').click()">
-        🖼️ Upload Background
+        🖼️ Upload BG (JPG/PDF)
       </button>
+      <div class="bg-size-control" id="bgSizeControl">
+        <span>BG Size:</span>
+        <input type="range" id="bgScaleRange" min="50" max="150" step="0.5" value="100" />
+        <span id="bgScaleVal">100%</span>
+      </div>
       <button class="btn btn-move-bg" id="btnMoveBg" onclick="toggleMoveBg()">
         🖐️ Move BG: OFF
       </button>
@@ -871,7 +916,15 @@
         </div>
         <div class="field-group">
           <label>Father/Husband Name <span class="req">*</span></label>
-          <input type="text" id="in-guardian" placeholder="Guardian Name (e.g. S/O ...)" value="S/O Adhikar Sahebrao Patil" />
+          <div class="guardian-group">
+            <select id="in-guardian-prefix">
+              <option value="S/o" selected>S/o</option>
+              <option value="W/o">W/o</option>
+              <option value="C/o">C/o</option>
+              <option value="D/o">D/o</option>
+            </select>
+            <input type="text" id="in-guardian" placeholder="Guardian Name" value="Adhikar Sahebrao Patil" />
+          </div>
         </div>
       </div>
 
@@ -977,7 +1030,7 @@
           </div>
           <div class="field-group">
             <label>Address (Local) <span class="req">*</span></label>
-            <textarea id="in-addr-local" rows="2" placeholder="Auto Translate">S/O अधिकार साहेबराव पाटील, साने गुरुजी चौक, मु/पो पातोंडा, जळगाव, महाराष्ट्र - 425401</textarea>
+            <textarea id="in-addr-local" rows="2" placeholder="Auto Translate">S/o अधिकार साहेबराव पाटील, साने गुरुजी चौक, मु/पो पातोंडा, जळगाव, महाराष्ट्र - 425401</textarea>
           </div>
         </div>
       </div>
@@ -1162,10 +1215,18 @@
   </main>
 
   <script>
+    // Configure PDF.js Worker
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
     const previewWrapper = document.getElementById('previewWrapper');
     const a4ScaleBox = document.getElementById('a4ScaleBox');
     const a4Page = document.getElementById('a4Page');
     const bgImage = document.getElementById('bgImage');
+    const bgSizeControl = document.getElementById('bgSizeControl');
+    const bgScaleRange = document.getElementById('bgScaleRange');
+    const bgScaleVal = document.getElementById('bgScaleVal');
     const btnMoveBg = document.getElementById('btnMoveBg');
     const btnMoveSec = document.getElementById('btnMoveSec');
     const btnMasterLock = document.getElementById('btnMasterLock');
@@ -1210,6 +1271,7 @@
       btnMoveBg.disabled = isAllLocked;
       btnMoveSec.disabled = isAllLocked;
       btnClearBg.disabled = isAllLocked;
+      bgSizeControl.classList.toggle('is-locked', isAllLocked);
 
       a4Page.classList.toggle('master-locked', isAllLocked);
       posSectionPanel.classList.toggle('is-locked', isAllLocked);
@@ -1217,11 +1279,25 @@
     }
 
     // ==========================================
-    // 1. Background Move / Drag Feature
+    // 1. Background Move & Resize Feature
     // ==========================================
     let bgMoveMode = false;
     let bgX = 0;
     let bgY = 0;
+    let bgScale = 100;
+
+    function applyBgTransform() {
+      bgImage.style.left = bgX + 'mm';
+      bgImage.style.top = bgY + 'mm';
+      bgImage.style.transform = `scale(${bgScale / 100})`;
+    }
+
+    bgScaleRange.addEventListener('input', function () {
+      if (isAllLocked) return;
+      bgScale = parseFloat(this.value);
+      bgScaleVal.textContent = bgScale + '%';
+      applyBgTransform();
+    });
 
     function toggleMoveBg() {
       if (isAllLocked && !bgMoveMode) return;
@@ -1251,8 +1327,7 @@
         const dyMm = (ev.clientY - startMouseY) / pxPerMmY;
         bgX = +(startBgX + dxMm).toFixed(1);
         bgY = +(startBgY + dyMm).toFixed(1);
-        bgImage.style.left = bgX + 'mm';
-        bgImage.style.top = bgY + 'mm';
+        applyBgTransform();
       }
 
       function onMouseUp() {
@@ -1273,8 +1348,7 @@
         if (e.key === 'ArrowDown') bgY = +(bgY + step).toFixed(1);
         if (e.key === 'ArrowLeft') bgX = +(bgX - step).toFixed(1);
         if (e.key === 'ArrowRight') bgX = +(bgX + step).toFixed(1);
-        bgImage.style.left = bgX + 'mm';
-        bgImage.style.top = bgY + 'mm';
+        applyBgTransform();
       }
     });
 
@@ -1311,7 +1385,6 @@
       applyPhotoGeometry();
     }
 
-    // Direct Free Drag & 8-Point Resize Mouse Handler
     photoBoxEl.addEventListener('mousedown', function (e) {
       if (isAllLocked || bgMoveMode) return;
       e.preventDefault();
@@ -1329,18 +1402,16 @@
       const startH = photoState.height;
 
       const handleDir = e.target.classList.contains('resize-handle') ? e.target.dataset.dir : null;
-      const minSize = 5; // minimum 5mm
+      const minSize = 5;
 
       function onMouseMove(ev) {
         const dx = (ev.clientX - startMouseX) / pxPerMmX;
         const dy = (ev.clientY - startMouseY) / pxPerMmY;
 
         if (!handleDir) {
-          // Free move anywhere on A4
           photoState.left = +(startL + dx).toFixed(1);
           photoState.top = +(startT + dy).toFixed(1);
         } else {
-          // 8-Point Stretch / Squeeze Resize
           if (handleDir.includes('e')) {
             photoState.width = Math.max(minSize, +(startW + dx).toFixed(1));
           }
@@ -1454,6 +1525,7 @@
     // ==========================================
     const inCardNo = document.getElementById('in-cardno');
     const inFullName = document.getElementById('in-fullname');
+    const inGuardianPrefix = document.getElementById('in-guardian-prefix');
     const inGuardian = document.getElementById('in-guardian');
     const inHouseNo = document.getElementById('in-houseno');
     const inLocality = document.getElementById('in-locality');
@@ -1549,7 +1621,11 @@
 
     function buildCommonAddress(autoTrans = true) {
       const parts = [];
-      if (inGuardian.value.trim()) parts.push(inGuardian.value.trim());
+      const guardianName = inGuardian.value.trim();
+      const prefix = inGuardianPrefix.value;
+      if (guardianName) {
+        parts.push(`${prefix} ${guardianName}`);
+      }
       if (inHouseNo.value.trim()) parts.push(inHouseNo.value.trim());
       if (inLocality.value.trim()) parts.push(inLocality.value.trim());
       if (inPO.value.trim()) parts.push('PO: ' + inPO.value.trim());
@@ -1566,6 +1642,7 @@
       if (autoTrans) triggerAutoTranslate(false);
     }
 
+    inGuardianPrefix.addEventListener('change', () => buildCommonAddress(true));
     [inGuardian, inHouseNo, inLocality, inPO, inDistrict, inState, inPincode].forEach(el => {
       el.addEventListener('input', () => buildCommonAddress(true));
     });
@@ -1841,28 +1918,63 @@
       renderQRControls();
     }
 
-    // Background Upload
-    document.getElementById('bgUpload').addEventListener('change', function (e) {
+    // ==========================================
+    // 6. Background Upload (JPG/PNG & PDF)
+    // ==========================================
+    document.getElementById('bgUpload').addEventListener('change', async function (e) {
       const file = e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (event) {
-        bgX = 0;
-        bgY = 0;
-        bgImage.style.left = '0mm';
-        bgImage.style.top = '0mm';
-        bgImage.src = event.target.result;
-        bgImage.style.display = 'block';
-      };
-      reader.readAsDataURL(file);
+
+      bgX = 0;
+      bgY = 0;
+      bgScale = 100;
+      bgScaleRange.value = 100;
+      bgScaleVal.textContent = '100%';
+      applyBgTransform();
+
+      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+
+      if (isPdf) {
+        if (typeof pdfjsLib === 'undefined') {
+          alert('PDF library load nahi hui. Kripya internet connection check karein.');
+          return;
+        }
+        try {
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          const page = await pdf.getPage(1);
+          const viewport = page.getViewport({ scale: 2.5 });
+
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+
+          await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+          bgImage.src = canvas.toDataURL('image/png');
+          bgImage.style.display = 'block';
+        } catch (err) {
+          console.error('PDF load error:', err);
+          alert('PDF background render karne mein error aaya.');
+        }
+      } else {
+        const reader = new FileReader();
+        reader.onload = function (event) {
+          bgImage.src = event.target.result;
+          bgImage.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+      }
     });
 
     function clearBackground() {
       if (isAllLocked) return;
       bgX = 0;
       bgY = 0;
-      bgImage.style.left = '0mm';
-      bgImage.style.top = '0mm';
+      bgScale = 100;
+      bgScaleRange.value = 100;
+      bgScaleVal.textContent = '100%';
+      applyBgTransform();
       bgImage.src = '';
       bgImage.style.display = 'none';
       document.getElementById('bgUpload').value = '';
