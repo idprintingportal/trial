@@ -49,14 +49,15 @@
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .btn {
       border: none;
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 6px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -68,6 +69,14 @@
 
     .btn-bg { background: #2563eb; color: #fff; }
     .btn-bg:hover { background: #1d4ed8; }
+
+    .btn-move-bg { background: #f59e0b; color: #fff; }
+    .btn-move-bg:hover { background: #d97706; }
+    .btn-move-bg.active { background: #dc2626; }
+
+    .btn-move-sec { background: #0ea5e9; color: #fff; }
+    .btn-move-sec:hover { background: #0284c7; }
+    .btn-move-sec.active { background: #dc2626; }
 
     .btn-clear { background: #475569; color: #fff; }
     .btn-clear:hover { background: #334155; }
@@ -86,7 +95,7 @@
       overflow: hidden;
     }
 
-    /* Left Form Panel (Matches Screenshot UI) */
+    /* Left Form Panel */
     .form-panel {
       flex: 1.25;
       min-width: 600px;
@@ -154,13 +163,6 @@
       margin-bottom: 12px;
     }
 
-    .grid-addr-photo {
-      display: grid;
-      grid-template-columns: 2.2fr 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
     .field-group {
       display: flex;
       flex-direction: column;
@@ -173,9 +175,7 @@
       margin-bottom: 5px;
     }
 
-    .req {
-      color: #ef4444;
-    }
+    .req { color: #ef4444; }
 
     .field-group input[type="text"],
     .field-group input[type="date"],
@@ -206,7 +206,6 @@
       line-height: 1.4;
     }
 
-    /* Custom File Input Box */
     .file-box {
       display: flex;
       align-items: center;
@@ -239,6 +238,101 @@
       gap: 12px;
       align-items: start;
     }
+
+    /* Section & Photo Position Controls */
+    .pos-section {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+      margin-bottom: 14px;
+    }
+
+    .pos-section h3 {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      color: #0f172a;
+    }
+
+    .pos-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .pos-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pos-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .pos-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .pos-coords {
+      font-size: 11px;
+      color: #64748b;
+      font-family: monospace;
+    }
+
+    .btn-reset-pos {
+      margin-top: 2px;
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      width: fit-content;
+    }
+    .btn-reset-pos:hover { background: #cbd5e1; }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 24px);
+      grid-template-rows: repeat(2, 24px);
+      gap: 3px;
+    }
+
+    .dpad button {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .dpad button:hover {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+
+    .dpad .up { grid-column: 2; grid-row: 1; }
+    .dpad .left { grid-column: 1; grid-row: 2; }
+    .dpad .down { grid-column: 2; grid-row: 2; }
+    .dpad .right { grid-column: 3; grid-row: 2; }
 
     /* QR Code Manager Section */
     .qr-section {
@@ -382,6 +476,39 @@
       display: none;
     }
 
+    .bg-layer.movable {
+      pointer-events: auto;
+      cursor: move;
+      outline: 2px dashed #dc2626;
+    }
+
+    .a4-page.bg-moving .section-group,
+    .a4-page.bg-moving .overlay-item,
+    .a4-page.bg-moving .qr-overlay {
+      pointer-events: none;
+    }
+
+    /* Movable Section Wrappers */
+    .section-group {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      z-index: 2;
+    }
+
+    .a4-page.sec-moving .section-group .overlay-item {
+      cursor: move;
+      outline: 1.5px dashed #0284c7;
+      background: rgba(14, 165, 233, 0.06);
+    }
+
+    .a4-page.sec-moving #out-photo-box {
+      outline: 1.5px dashed #dc2626;
+      background: rgba(239, 68, 68, 0.08);
+    }
+
     /* Overlay Layer (Exact PDF Coordinates) */
     .overlay-item {
       position: absolute;
@@ -433,6 +560,7 @@
       height: 100%;
       object-fit: cover;
       display: none;
+      pointer-events: none;
     }
 
     /* 4. Bottom-Left Details */
@@ -563,6 +691,13 @@
         page-break-after: avoid;
       }
 
+      .bg-layer.movable,
+      .a4-page.sec-moving .section-group .overlay-item,
+      .a4-page.sec-moving #out-photo-box {
+        outline: none !important;
+        background: transparent !important;
+      }
+
       .qr-overlay {
         border: none !important;
         padding: 0 !important;
@@ -579,6 +714,12 @@
       <input type="file" id="bgUpload" accept="image/*" hidden />
       <button class="btn btn-bg" onclick="document.getElementById('bgUpload').click()">
         🖼️ Upload Background
+      </button>
+      <button class="btn btn-move-bg" id="btnMoveBg" onclick="toggleMoveBg()">
+        🖐️ Move BG: OFF
+      </button>
+      <button class="btn btn-move-sec" id="btnMoveSec" onclick="toggleMoveSections()">
+        ✥ Move Sections: OFF
       </button>
       <button class="btn btn-clear" onclick="clearBackground()">
         ✖ Remove BG
@@ -672,7 +813,7 @@
         </div>
       </div>
 
-      <!-- Extra Row for Mobile & Issue Date (As in PDF) -->
+      <!-- Extra Row for Mobile & Issue Date -->
       <div class="grid-3">
         <div class="field-group">
           <label>Mobile Number</label>
@@ -717,6 +858,72 @@
         </div>
       </div>
 
+      <!-- Section & Photo Position Controls -->
+      <div class="pos-section">
+        <h3>✥ Move Sections & Photo (Buttons ya Mouse Drag se)</h3>
+        <div class="pos-grid">
+          <!-- Upper Section -->
+          <div class="pos-card">
+            <div class="pos-info">
+              <span class="pos-title">1. Upper Section</span>
+              <span class="pos-coords" id="coord-upper">X: 0mm, Y: 0mm</span>
+              <button class="btn-reset-pos" onclick="resetSection('upper')">Reset</button>
+            </div>
+            <div class="dpad">
+              <button class="up" onclick="nudgeSection('upper', 0, -1)">▲</button>
+              <button class="left" onclick="nudgeSection('upper', -1, 0)">◄</button>
+              <button class="down" onclick="nudgeSection('upper', 0, 1)">▼</button>
+              <button class="right" onclick="nudgeSection('upper', 1, 0)">►</button>
+            </div>
+          </div>
+
+          <!-- Below Left Section -->
+          <div class="pos-card">
+            <div class="pos-info">
+              <span class="pos-title">2. Below Left Section</span>
+              <span class="pos-coords" id="coord-belowLeft">X: 0mm, Y: 0mm</span>
+              <button class="btn-reset-pos" onclick="resetSection('belowLeft')">Reset</button>
+            </div>
+            <div class="dpad">
+              <button class="up" onclick="nudgeSection('belowLeft', 0, -1)">▲</button>
+              <button class="left" onclick="nudgeSection('belowLeft', -1, 0)">◄</button>
+              <button class="down" onclick="nudgeSection('belowLeft', 0, 1)">▼</button>
+              <button class="right" onclick="nudgeSection('belowLeft', 1, 0)">►</button>
+            </div>
+          </div>
+
+          <!-- Back / Side Below Section -->
+          <div class="pos-card">
+            <div class="pos-info">
+              <span class="pos-title">3. Back / Side Below</span>
+              <span class="pos-coords" id="coord-backRight">X: 0mm, Y: 0mm</span>
+              <button class="btn-reset-pos" onclick="resetSection('backRight')">Reset</button>
+            </div>
+            <div class="dpad">
+              <button class="up" onclick="nudgeSection('backRight', 0, -1)">▲</button>
+              <button class="left" onclick="nudgeSection('backRight', -1, 0)">◄</button>
+              <button class="down" onclick="nudgeSection('backRight', 0, 1)">▼</button>
+              <button class="right" onclick="nudgeSection('backRight', 1, 0)">►</button>
+            </div>
+          </div>
+
+          <!-- Photo -->
+          <div class="pos-card">
+            <div class="pos-info">
+              <span class="pos-title">4. Applicant Photo</span>
+              <span class="pos-coords" id="coord-photo">X: 0mm, Y: 0mm</span>
+              <button class="btn-reset-pos" onclick="resetSection('photo')">Reset</button>
+            </div>
+            <div class="dpad">
+              <button class="up" onclick="nudgeSection('photo', 0, -1)">▲</button>
+              <button class="left" onclick="nudgeSection('photo', -1, 0)">◄</button>
+              <button class="down" onclick="nudgeSection('photo', 0, 1)">▼</button>
+              <button class="right" onclick="nudgeSection('photo', 1, 0)">►</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- QR Code Settings -->
       <div class="qr-section">
         <div class="qr-header-row">
@@ -734,19 +941,31 @@
           <!-- Background Layer -->
           <img id="bgImage" class="bg-layer" alt="Background Template" />
 
-          <!-- Text & Photo Layers on Exact PDF Coordinates -->
-          <div id="out-top-address" class="overlay-item"></div>
-          <div id="out-mid-number" class="overlay-item"></div>
-
-          <div id="out-photo-box" class="overlay-item">
-            <img id="out-photo" alt="Uploaded Photo" />
+          <!-- Section 1: Upper Section -->
+          <div class="section-group" id="sec-upper">
+            <div id="out-top-address" class="overlay-item"></div>
+            <div id="out-mid-number" class="overlay-item"></div>
           </div>
 
-          <div id="out-bottom-details" class="overlay-item"></div>
-          <div id="out-bottom-left-number" class="overlay-item"></div>
-          <div id="out-vertical-date" class="overlay-item"></div>
-          <div id="out-right-address" class="overlay-item"></div>
-          <div id="out-bottom-right-number" class="overlay-item"></div>
+          <!-- Section 4: Photo -->
+          <div class="section-group" id="sec-photo">
+            <div id="out-photo-box" class="overlay-item">
+              <img id="out-photo" alt="Uploaded Photo" />
+            </div>
+          </div>
+
+          <!-- Section 2: Below Left Section -->
+          <div class="section-group" id="sec-belowLeft">
+            <div id="out-bottom-details" class="overlay-item"></div>
+            <div id="out-bottom-left-number" class="overlay-item"></div>
+          </div>
+
+          <!-- Section 3: Back / Side Below Section -->
+          <div class="section-group" id="sec-backRight">
+            <div id="out-vertical-date" class="overlay-item"></div>
+            <div id="out-right-address" class="overlay-item"></div>
+            <div id="out-bottom-right-number" class="overlay-item"></div>
+          </div>
 
           <!-- Dynamic QR Codes Layer -->
           <div id="qrLayer"></div>
@@ -759,6 +978,9 @@
     const previewWrapper = document.getElementById('previewWrapper');
     const a4ScaleBox = document.getElementById('a4ScaleBox');
     const a4Page = document.getElementById('a4Page');
+    const bgImage = document.getElementById('bgImage');
+    const btnMoveBg = document.getElementById('btnMoveBg');
+    const btnMoveSec = document.getElementById('btnMoveSec');
 
     // Auto-Fit A4 Page inside Desktop Screen without Scrollbars
     function fitA4ToDesktop() {
@@ -777,7 +999,145 @@
     window.addEventListener('resize', fitA4ToDesktop);
     window.addEventListener('load', fitA4ToDesktop);
 
-    // Form Inputs
+    // ==========================================
+    // 1. Background Move / Drag Feature
+    // ==========================================
+    let bgMoveMode = false;
+    let bgX = 0;
+    let bgY = 0;
+
+    function toggleMoveBg() {
+      if (!bgMoveMode && secMoveMode) toggleMoveSections();
+      bgMoveMode = !bgMoveMode;
+      btnMoveBg.classList.toggle('active', bgMoveMode);
+      btnMoveBg.textContent = bgMoveMode ? '🖐️ Move BG: ON' : '🖐️ Move BG: OFF';
+      bgImage.classList.toggle('movable', bgMoveMode);
+      a4Page.classList.toggle('bg-moving', bgMoveMode);
+    }
+
+    bgImage.addEventListener('mousedown', function (e) {
+      if (!bgMoveMode) return;
+      e.preventDefault();
+
+      const rect = a4Page.getBoundingClientRect();
+      const pxPerMmX = rect.width / 210;
+      const pxPerMmY = rect.height / 297;
+
+      const startMouseX = e.clientX;
+      const startMouseY = e.clientY;
+      const startBgX = bgX;
+      const startBgY = bgY;
+
+      function onMouseMove(ev) {
+        const dxMm = (ev.clientX - startMouseX) / pxPerMmX;
+        const dyMm = (ev.clientY - startMouseY) / pxPerMmY;
+        bgX = +(startBgX + dxMm).toFixed(1);
+        bgY = +(startBgY + dyMm).toFixed(1);
+        bgImage.style.left = bgX + 'mm';
+        bgImage.style.top = bgY + 'mm';
+      }
+
+      function onMouseUp() {
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+      }
+
+      document.addEventListener('mousemove', onMouseMove);
+      document.addEventListener('mouseup', onMouseUp);
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (!bgMoveMode) return;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+        const step = 0.5;
+        if (e.key === 'ArrowUp') bgY = +(bgY - step).toFixed(1);
+        if (e.key === 'ArrowDown') bgY = +(bgY + step).toFixed(1);
+        if (e.key === 'ArrowLeft') bgX = +(bgX - step).toFixed(1);
+        if (e.key === 'ArrowRight') bgX = +(bgX + step).toFixed(1);
+        bgImage.style.left = bgX + 'mm';
+        bgImage.style.top = bgY + 'mm';
+      }
+    });
+
+    // ==========================================
+    // 2. Section & Photo Block Move Feature
+    // ==========================================
+    let secMoveMode = false;
+    const sectionOffsets = {
+      upper: { x: 0, y: 0, el: document.getElementById('sec-upper') },
+      belowLeft: { x: 0, y: 0, el: document.getElementById('sec-belowLeft') },
+      backRight: { x: 0, y: 0, el: document.getElementById('sec-backRight') },
+      photo: { x: 0, y: 0, el: document.getElementById('sec-photo') }
+    };
+
+    function toggleMoveSections() {
+      if (!secMoveMode && bgMoveMode) toggleMoveBg();
+      secMoveMode = !secMoveMode;
+      btnMoveSec.classList.toggle('active', secMoveMode);
+      btnMoveSec.textContent = secMoveMode ? '✥ Move Sections: ON' : '✥ Move Sections: OFF';
+      a4Page.classList.toggle('sec-moving', secMoveMode);
+    }
+
+    function applySectionTransform(key) {
+      const sec = sectionOffsets[key];
+      sec.el.style.transform = `translate(${sec.x}mm, ${sec.y}mm)`;
+      const label = document.getElementById('coord-' + key);
+      if (label) label.textContent = `X: ${sec.x}mm, Y: ${sec.y}mm`;
+    }
+
+    function nudgeSection(key, dx, dy) {
+      const sec = sectionOffsets[key];
+      sec.x = +(sec.x + dx).toFixed(1);
+      sec.y = +(sec.y + dy).toFixed(1);
+      applySectionTransform(key);
+    }
+
+    function resetSection(key) {
+      const sec = sectionOffsets[key];
+      sec.x = 0;
+      sec.y = 0;
+      applySectionTransform(key);
+    }
+
+    // Attach Mouse Drag to each Section Group
+    Object.keys(sectionOffsets).forEach(key => {
+      const sec = sectionOffsets[key];
+      sec.el.addEventListener('mousedown', function (e) {
+        if (!secMoveMode) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        const rect = a4Page.getBoundingClientRect();
+        const pxPerMmX = rect.width / 210;
+        const pxPerMmY = rect.height / 297;
+
+        const startMouseX = e.clientX;
+        const startMouseY = e.clientY;
+        const startX = sec.x;
+        const startY = sec.y;
+
+        function onMouseMove(ev) {
+          const dxMm = (ev.clientX - startMouseX) / pxPerMmX;
+          const dyMm = (ev.clientY - startMouseY) / pxPerMmY;
+          sec.x = +(startX + dxMm).toFixed(1);
+          sec.y = +(startY + dyMm).toFixed(1);
+          applySectionTransform(key);
+        }
+
+        function onMouseUp() {
+          document.removeEventListener('mousemove', onMouseMove);
+          document.removeEventListener('mouseup', onMouseUp);
+        }
+
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+      });
+    });
+
+    // ==========================================
+    // 3. Form & Live Coordinate Sync
+    // ==========================================
     const inCardNo = document.getElementById('in-cardno');
     const inFullName = document.getElementById('in-fullname');
     const inGuardian = document.getElementById('in-guardian');
@@ -798,7 +1158,6 @@
     const inNameLocal = document.getElementById('in-name-local');
     const inAddrLocal = document.getElementById('in-addr-local');
 
-    // Output Elements
     const outTopAddress = document.getElementById('out-top-address');
     const outMidNumber = document.getElementById('out-mid-number');
     const outBottomDetails = document.getElementById('out-bottom-details');
@@ -810,7 +1169,6 @@
     const qrLayer = document.getElementById('qrLayer');
     const qrControlsContainer = document.getElementById('qrControlsContainer');
 
-    // Language Dictionary for Auto-Fill
     const langDict = {
       mr: { dob: 'जन्म तारीख', addrTitle: 'पत्ता:', MALE: 'पुरुष', FEMALE: 'स्त्री', OTHER: 'इतर' },
       hi: { dob: 'जन्म तिथि', addrTitle: 'पता:', MALE: 'पुरुष', FEMALE: 'महिला', OTHER: 'अन्य' }
@@ -831,14 +1189,12 @@
     inLang.addEventListener('change', updateLocalAutoFields);
     inGender.addEventListener('change', updateLocalAutoFields);
 
-    // Auto-format 12 digit Card No (XXXX XXXX XXXX)
     inCardNo.addEventListener('input', function () {
       let digits = this.value.replace(/\D/g, '').slice(0, 12);
       this.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
       syncAllText();
     });
 
-    // Auto-Generate Common Full Address (English) from structured fields
     function buildCommonAddress() {
       const parts = [];
       if (inGuardian.value.trim()) parts.push(inGuardian.value.trim());
@@ -861,7 +1217,6 @@
       el.addEventListener('input', buildCommonAddress);
     });
 
-    // Sync Everything to A4 Coordinates
     function syncAllText() {
       const cardNo = inCardNo.value.trim();
       const fullName = inFullName.value.trim();
@@ -876,19 +1231,18 @@
       const addrLocal = inAddrLocal.value.trim();
       const dict = langDict[inLang.value] || langDict.mr;
 
-      // 1. Top-Left Address Block (Uses Common Address)
+      // 1. Top-Left Address Block
       let topLines = ['To'];
       if (nameLocal) topLines.push(nameLocal);
       if (fullName) topLines.push(fullName);
       if (commonAddrEn) {
-        // Format common address nicely line-by-line for top-left letter style
         const formattedAddr = commonAddrEn.split(',').map(s => s.trim()).filter(Boolean).join(',\n');
         topLines.push(formattedAddr);
       }
       if (mobile) topLines.push('Mobile: ' + mobile);
       outTopAddress.textContent = topLines.join('\n');
 
-      // 2, 5, 8. Card Number (All 3 places)
+      // 2, 5, 8. Card Number
       outMidNumber.textContent = cardNo;
       outBottomLeftNumber.textContent = cardNo;
       outBottomRightNumber.textContent = cardNo;
@@ -904,7 +1258,7 @@
       // 6. Vertical Date
       outVerticalDate.textContent = vDate ? `Details as on: ${vDate}` : '';
 
-      // 7. Bottom-Right Address Block (Uses Same Common Address + Local Address)
+      // 7. Bottom-Right Address Block
       let rightBlock = `${dict.addrTitle}\n${addrLocal}\n\nAddress:\n${commonAddrEn}`;
       outRightAddress.textContent = rightBlock;
 
@@ -918,7 +1272,9 @@
       el.addEventListener('input', syncAllText);
     });
 
-    // QR Code System
+    // ==========================================
+    // 4. QR Code System
+    // ==========================================
     let qrList = [];
     let qrCounter = 0;
 
@@ -1127,18 +1483,25 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function (event) {
-        const bgImg = document.getElementById('bgImage');
-        bgImg.src = event.target.result;
-        bgImg.style.display = 'block';
+        bgX = 0;
+        bgY = 0;
+        bgImage.style.left = '0mm';
+        bgImage.style.top = '0mm';
+        bgImage.src = event.target.result;
+        bgImage.style.display = 'block';
       };
       reader.readAsDataURL(file);
     });
 
     function clearBackground() {
-      const bgImg = document.getElementById('bgImage');
-      bgImg.src = '';
-      bgImg.style.display = 'none';
+      bgX = 0;
+      bgY = 0;
+      bgImage.style.left = '0mm';
+      bgImage.style.top = '0mm';
+      bgImage.src = '';
+      bgImage.style.display = 'none';
       document.getElementById('bgUpload').value = '';
+      if (bgMoveMode) toggleMoveBg();
     }
 
     // Photo Upload
