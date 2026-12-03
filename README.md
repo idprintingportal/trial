@@ -1,9 +1,12 @@
+<!DOCTYPE html>
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>A4 Card Coordinate Print Tool</title>
+  <title>A4 Coordinate & QR Print Studio</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+  <!-- QR Code Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -12,7 +15,7 @@
     body {
       margin: 0;
       font-family: 'Segoe UI', 'Noto Sans Devanagari', sans-serif;
-      background: #e9edf2;
+      background: #e5e7eb;
       color: #1f2937;
     }
 
@@ -47,9 +50,9 @@
 
     .btn {
       border: none;
-      padding: 9px 15px;
+      padding: 9px 14px;
       border-radius: 6px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -58,29 +61,23 @@
       transition: 0.2s;
     }
 
-    .btn-bg {
-      background: #2563eb;
-      color: #fff;
-    }
-    .btn-bg:hover {
-      background: #1d4ed8;
-    }
+    .btn-bg { background: #2563eb; color: #fff; }
+    .btn-bg:hover { background: #1d4ed8; }
 
-    .btn-clear {
-      background: #4b5563;
-      color: #fff;
-    }
-    .btn-clear:hover {
-      background: #374151;
-    }
+    .btn-clear { background: #4b5563; color: #fff; }
+    .btn-clear:hover { background: #374151; }
 
-    .btn-print {
-      background: #16a34a;
+    .btn-print { background: #16a34a; color: #fff; }
+    .btn-print:hover { background: #15803d; }
+
+    .btn-add-qr {
+      background: #7c3aed;
       color: #fff;
+      width: 100%;
+      justify-content: center;
+      margin-bottom: 12px;
     }
-    .btn-print:hover {
-      background: #15803d;
-    }
+    .btn-add-qr:hover { background: #6d28d9; }
 
     /* Main Workspace */
     .workspace {
@@ -92,8 +89,8 @@
 
     /* Left Form Panel */
     .form-panel {
-      width: 380px;
-      min-width: 320px;
+      width: 390px;
+      min-width: 330px;
       background: #ffffff;
       padding: 18px;
       border-radius: 10px;
@@ -103,29 +100,31 @@
     }
 
     .form-panel h2 {
-      margin: 0 0 14px 0;
-      font-size: 16px;
+      margin: 0 0 12px 0;
+      font-size: 15px;
       border-bottom: 1px solid #e5e7eb;
-      padding-bottom: 8px;
+      padding-bottom: 6px;
+      color: #111827;
     }
 
     .field-group {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .field-group label {
       display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       color: #374151;
     }
 
     .field-group input[type="text"],
+    .field-group input[type="number"],
     .field-group textarea,
     .field-group input[type="file"] {
       width: 100%;
-      padding: 8px 10px;
+      padding: 7px 9px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
       font-size: 13px;
@@ -137,7 +136,86 @@
       line-height: 1.4;
     }
 
-    /* Right Preview Panel */
+    /* QR Control Cards */
+    .qr-section {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 2px solid #e5e7eb;
+    }
+
+    .qr-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .qr-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .qr-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .qr-card-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      border: none;
+      padding: 4px 8px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-lock { background: #f59e0b; color: #fff; }
+    .btn-lock.locked { background: #dc2626; }
+    .btn-del { background: #ef4444; color: #fff; }
+
+    .qr-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    .qr-row label {
+      margin: 0;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .qr-row input[type="range"] {
+      flex: 1;
+    }
+
+    .qr-row input[type="number"] {
+      width: 65px;
+      padding: 4px 6px;
+      font-size: 12px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+
+    /* Right Preview Panel (A4 White Layout) */
     .preview-wrapper {
       flex: 1;
       display: flex;
@@ -146,18 +224,18 @@
       padding-bottom: 30px;
     }
 
-    /* Exact A4 Sheet */
     .a4-page {
       position: relative;
       width: 210mm;
       height: 297mm;
       background: #ffffff;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
       overflow: hidden;
       flex-shrink: 0;
+      user-select: none;
     }
 
-    /* Background Image Layer (Behind Text & Photo) */
+    /* Background Image Layer */
     .bg-layer {
       position: absolute;
       top: 0;
@@ -170,7 +248,7 @@
       display: none;
     }
 
-    /* Overlay Layer (Above Background) */
+    /* Overlay Layer */
     .overlay-item {
       position: absolute;
       z-index: 2;
@@ -245,7 +323,7 @@
       letter-spacing: 0.4px;
     }
 
-    /* 6. Bottom-Right Vertical Text (90 deg rotated) */
+    /* 6. Bottom-Right Vertical Text */
     #out-vertical-date {
       left: 109.5mm;
       top: 239.0mm;
@@ -280,7 +358,33 @@
       letter-spacing: 0.4px;
     }
 
-    /* Print Styles - Exact A4 Full Page */
+    /* Draggable QR Code Box on A4 */
+    .qr-overlay {
+      position: absolute;
+      z-index: 5;
+      background: #ffffff;
+      padding: 1mm;
+      cursor: move;
+      border: 1px dashed #3b82f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-overlay.locked {
+      cursor: default;
+      border: 1px solid transparent;
+    }
+
+    .qr-overlay img,
+    .qr-overlay canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Print Styles - Exact A4 Full White Page */
     @page {
       size: A4 portrait;
       margin: 0;
@@ -297,12 +401,7 @@
         display: none !important;
       }
 
-      .workspace {
-        display: block;
-        padding: 0;
-        margin: 0;
-      }
-
+      .workspace,
       .preview-wrapper {
         display: block;
         padding: 0;
@@ -317,14 +416,19 @@
         box-shadow: none !important;
         page-break-after: avoid;
       }
+
+      .qr-overlay {
+        border: none !important;
+        padding: 0 !important;
+      }
     }
   </style>
 </head>
 <body>
 
-  <!-- Top Bar with Upload Background & Print Buttons -->
+  <!-- Top Bar -->
   <header class="topbar no-print">
-    <h1>A4 Coordinate Print Studio</h1>
+    <h1>A4 Coordinate & QR Print Studio</h1>
     <div class="topbar-actions">
       <input type="file" id="bgUpload" accept="image/*" hidden />
       <button class="btn btn-bg" onclick="document.getElementById('bgUpload').click()">
@@ -350,13 +454,13 @@
       </div>
 
       <div class="field-group">
-        <label for="in-number">2. 12-Digit Number (तीनों जगह ऑटोमेटिक अपडेट होगा)</label>
+        <label for="in-number">2. 12-Digit Number (तीनों जगह अपडेट होगा)</label>
         <input type="text" id="in-number" value="5224 9559 1595" />
       </div>
 
       <div class="field-group">
         <label for="in-top-address">3. Top-Left Address Block</label>
-        <textarea id="in-top-address" rows="11">To
+        <textarea id="in-top-address" rows="8">To
 योगेश अधिकार पाटील
 Yogesh Adhikar Patil
 S/O Adhikar Sahebrao Patil,
@@ -385,8 +489,8 @@ Yogesh Adhikar Patil
       </div>
 
       <div class="field-group">
-        <label for="in-right-address">6. Bottom-Right Address Block (Local + English)</label>
-        <textarea id="in-right-address" rows="8">पत्ता:
+        <label for="in-right-address">6. Bottom-Right Address Block</label>
+        <textarea id="in-right-address" rows="6">पत्ता:
 S/O अधिकार साहेबराव पाटील, साने गुरुजी चौक, मु/पो पातोंडा, जळगाव,
 महाराष्ट्र - 425401
 
@@ -395,15 +499,22 @@ S/O Adhikar Sahebrao Patil, Sane Guruji Chauwk,
 At/Po Patonda, PO: Patonda, DIST: Jalgaon,
 Maharashtra - 425401</textarea>
       </div>
+
+      <!-- QR Code Manager Section -->
+      <div class="qr-section">
+        <h2>QR Code Settings</h2>
+        <button class="btn btn-add-qr" onclick="addQRCode()">➕ Add More QR Code</button>
+        <div id="qrControlsContainer"></div>
+      </div>
     </section>
 
-    <!-- Right Live A4 Preview -->
+    <!-- Right Live A4 White Preview -->
     <section class="preview-wrapper">
       <div class="a4-page" id="a4Page">
         <!-- Background Layer -->
         <img id="bgImage" class="bg-layer" alt="Background Template" />
 
-        <!-- Text & Photo Layers on Exact Coordinates -->
+        <!-- Text & Photo Layers -->
         <div id="out-top-address" class="overlay-item"></div>
         <div id="out-mid-number" class="overlay-item"></div>
 
@@ -416,18 +527,22 @@ Maharashtra - 425401</textarea>
         <div id="out-vertical-date" class="overlay-item"></div>
         <div id="out-right-address" class="overlay-item"></div>
         <div id="out-bottom-right-number" class="overlay-item"></div>
+
+        <!-- Dynamic QR Codes Layer -->
+        <div id="qrLayer"></div>
       </div>
     </section>
   </main>
 
   <script>
-    // Elements mapping
+    // Form Elements
     const inNumber = document.getElementById('in-number');
     const inTopAddress = document.getElementById('in-top-address');
     const inBottomDetails = document.getElementById('in-bottom-details');
     const inVerticalDate = document.getElementById('in-vertical-date');
     const inRightAddress = document.getElementById('in-right-address');
 
+    // Output Elements
     const outTopAddress = document.getElementById('out-top-address');
     const outMidNumber = document.getElementById('out-mid-number');
     const outBottomDetails = document.getElementById('out-bottom-details');
@@ -436,7 +551,20 @@ Maharashtra - 425401</textarea>
     const outRightAddress = document.getElementById('out-right-address');
     const outBottomRightNumber = document.getElementById('out-bottom-right-number');
 
-    // Live Text Sync Function
+    const a4Page = document.getElementById('a4Page');
+    const qrLayer = document.getElementById('qrLayer');
+    const qrControlsContainer = document.getElementById('qrControlsContainer');
+
+    // QR Code State List
+    let qrList = [];
+    let qrCounter = 0;
+
+    // Combined Auto Text for QR Code
+    function getAutoQRText() {
+      return `No: ${inNumber.value}\n${inBottomDetails.value}\n${inRightAddress.value}`.trim();
+    }
+
+    // Sync All Texts & Auto QR Codes
     function syncAllText() {
       outTopAddress.textContent = inTopAddress.value;
       outBottomDetails.textContent = inBottomDetails.value;
@@ -447,15 +575,220 @@ Maharashtra - 425401</textarea>
       outMidNumber.textContent = numVal;
       outBottomLeftNumber.textContent = numVal;
       outBottomRightNumber.textContent = numVal;
+
+      // Update all auto-synced QR codes
+      qrList.forEach(qr => {
+        if (qr.useAutoText) {
+          renderQRCodeImage(qr);
+        }
+      });
     }
 
-    // Event Listeners for Live Typing
     [inNumber, inTopAddress, inBottomDetails, inVerticalDate, inRightAddress].forEach(el => {
       el.addEventListener('input', syncAllText);
     });
 
-    // Initial Load
-    syncAllText();
+    // Add New QR Code
+    function addQRCode(defaultX = 165, defaultY = 236, defaultSize = 26) {
+      qrCounter++;
+      const qr = {
+        id: 'qr-' + qrCounter,
+        label: 'QR #' + qrCounter,
+        x: defaultX,
+        y: defaultY,
+        size: defaultSize,
+        locked: false,
+        useAutoText: true,
+        customText: getAutoQRText()
+      };
+      qrList.push(qr);
+      createQROverlayElement(qr);
+      renderQRControls();
+      renderQRCodeImage(qr);
+    }
+
+    // Create Draggable QR Element on A4
+    function createQROverlayElement(qr) {
+      const div = document.createElement('div');
+      div.id = qr.id;
+      div.className = 'qr-overlay' + (qr.locked ? ' locked' : '');
+      div.style.left = qr.x + 'mm';
+      div.style.top = qr.y + 'mm';
+      div.style.width = qr.size + 'mm';
+      div.style.height = qr.size + 'mm';
+      div.title = qr.locked ? 'Locked' : 'Drag to move QR Code';
+
+      // Drag Logic
+      div.addEventListener('mousedown', function (e) {
+        if (qr.locked) return;
+        e.preventDefault();
+
+        const rect = a4Page.getBoundingClientRect();
+        const pxPerMmX = rect.width / 210;
+        const pxPerMmY = rect.height / 297;
+
+        const startMouseX = e.clientX;
+        const startMouseY = e.clientY;
+        const startX = qr.x;
+        const startY = qr.y;
+
+        function onMouseMove(ev) {
+          const dxMm = (ev.clientX - startMouseX) / pxPerMmX;
+          const dyMm = (ev.clientY - startMouseY) / pxPerMmY;
+
+          qr.x = Math.max(0, Math.min(210 - qr.size, +(startX + dxMm).toFixed(1)));
+          qr.y = Math.max(0, Math.min(297 - qr.size, +(startY + dyMm).toFixed(1)));
+
+          div.style.left = qr.x + 'mm';
+          div.style.top = qr.y + 'mm';
+
+          // Live update X/Y inputs in panel
+          const xInput = document.getElementById(`x-${qr.id}`);
+          const yInput = document.getElementById(`y-${qr.id}`);
+          if (xInput) xInput.value = qr.x;
+          if (yInput) yInput.value = qr.y;
+        }
+
+        function onMouseUp() {
+          document.removeEventListener('mousemove', onMouseMove);
+          document.removeEventListener('mouseup', onMouseUp);
+        }
+
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+      });
+
+      qrLayer.appendChild(div);
+    }
+
+    // Generate QR Image inside Overlay Div
+    function renderQRCodeImage(qr) {
+      const container = document.getElementById(qr.id);
+      if (!container) return;
+      container.innerHTML = '';
+
+      const textToEncode = qr.useAutoText ? getAutoQRText() : (qr.customText || ' ');
+      new QRCode(container, {
+        text: textToEncode,
+        width: 256,
+        height: 256,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    // Render QR Control Cards in Left Panel
+    function renderQRControls() {
+      qrControlsContainer.innerHTML = '';
+
+      qrList.forEach(qr => {
+        const card = document.createElement('div');
+        card.className = 'qr-card';
+
+        card.innerHTML = `
+          <div class="qr-card-header">
+            <span class="qr-card-title">${qr.label}</span>
+            <div class="qr-card-actions">
+              <button class="btn-sm btn-lock ${qr.locked ? 'locked' : ''}" onclick="toggleLockQR('${qr.id}')">
+                ${qr.locked ? '🔒 Locked' : '🔓 Unlock'}
+              </button>
+              <button class="btn-sm btn-del" onclick="deleteQR('${qr.id}')">🗑️</button>
+            </div>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" ${qr.useAutoText ? 'checked' : ''} onchange="toggleAutoText('${qr.id}', this.checked)" />
+            फॉर्म टेक्स्ट से ऑटो QR बनाएं
+          </label>
+
+          ${!qr.useAutoText ? `
+            <div class="field-group" style="margin-bottom:8px;">
+              <textarea rows="2" placeholder="कस्टम QR टेक्स्ट लिखें..." oninput="updateCustomQRText('${qr.id}', this.value)">${qr.customText}</textarea>
+            </div>
+          ` : ''}
+
+          <div class="qr-row">
+            <label>Size:</label>
+            <input type="range" min="12" max="70" step="1" value="${qr.size}" oninput="resizeQR('${qr.id}', this.value)" />
+            <span id="size-val-${qr.id}">${qr.size} mm</span>
+          </div>
+
+          <div class="qr-row">
+            <label>X (mm):</label>
+            <input type="number" id="x-${qr.id}" step="0.5" value="${qr.x}" ${qr.locked ? 'disabled' : ''} oninput="moveQRInput('${qr.id}', 'x', this.value)" />
+            <label>Y (mm):</label>
+            <input type="number" id="y-${qr.id}" step="0.5" value="${qr.y}" ${qr.locked ? 'disabled' : ''} oninput="moveQRInput('${qr.id}', 'y', this.value)" />
+          </div>
+        `;
+
+        qrControlsContainer.appendChild(card);
+      });
+    }
+
+    // Lock / Unlock QR Position
+    function toggleLockQR(id) {
+      const qr = qrList.find(q => q.id === id);
+      if (!qr) return;
+      qr.locked = !qr.locked;
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.toggle('locked', qr.locked);
+        el.title = qr.locked ? 'Locked' : 'Drag to move QR Code';
+      }
+      renderQRControls();
+    }
+
+    // Resize QR Code
+    function resizeQR(id, newSize) {
+      const qr = qrList.find(q => q.id === id);
+      if (!qr) return;
+      qr.size = parseFloat(newSize);
+      const el = document.getElementById(id);
+      if (el) {
+        el.style.width = qr.size + 'mm';
+        el.style.height = qr.size + 'mm';
+      }
+      const label = document.getElementById(`size-val-${id}`);
+      if (label) label.textContent = qr.size + ' mm';
+    }
+
+    // Move QR via X/Y Inputs
+    function moveQRInput(id, axis, val) {
+      const qr = qrList.find(q => q.id === id);
+      if (!qr || qr.locked) return;
+      const num = parseFloat(val) || 0;
+      qr[axis] = num;
+      const el = document.getElementById(id);
+      if (el) {
+        el.style[axis === 'x' ? 'left' : 'top'] = num + 'mm';
+      }
+    }
+
+    // Toggle Auto vs Custom QR Text
+    function toggleAutoText(id, isAuto) {
+      const qr = qrList.find(q => q.id === id);
+      if (!qr) return;
+      qr.useAutoText = isAuto;
+      renderQRControls();
+      renderQRCodeImage(qr);
+    }
+
+    // Update Custom QR Text
+    function updateCustomQRText(id, val) {
+      const qr = qrList.find(q => q.id === id);
+      if (!qr) return;
+      qr.customText = val;
+      renderQRCodeImage(qr);
+    }
+
+    // Delete QR Code
+    function deleteQR(id) {
+      qrList = qrList.filter(q => q.id !== id);
+      const el = document.getElementById(id);
+      if (el) el.remove();
+      renderQRControls();
+    }
 
     // Background Upload Handler
     document.getElementById('bgUpload').addEventListener('change', function (e) {
@@ -489,6 +822,10 @@ Maharashtra - 425401</textarea>
       };
       reader.readAsDataURL(file);
     });
+
+    // Initial Load: Sync Text + Add Default QR #1
+    syncAllText();
+    addQRCode(168, 236, 26);
   </script>
 </body>
 </html>
